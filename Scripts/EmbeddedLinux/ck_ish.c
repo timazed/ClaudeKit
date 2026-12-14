@@ -62,7 +62,6 @@ static int mount_error;
 struct process {
     int pid;
     void (*done)(int, int, void *);
-    void (*legacy)(int);
     void *context;
     struct process *next;
 };
@@ -130,7 +129,6 @@ static void reap(void *data) {
     if (entry) {
         int code = (status & 0xff) ? 128 + (status & 0xff) : status >> 8;
         if (entry->done) entry->done(pid, code, entry->context);
-        if (entry->legacy) entry->legacy(code);
         free(entry);
     }
 }
@@ -262,11 +260,4 @@ int ck_ish_stop(int pid) {
     }
     pthread_mutex_unlock(&gate);
     return err;
-}
-
-int ck_ish_run(const char *root, int argc, char **argv, const char *envp,
-               int inputFD, int outputFD, int errorFD, void (*done)(int)) {
-    int pid = launch(root, "/", argc, argv, envp, inputFD, outputFD, errorFD,
-                     (struct process){ .legacy = done });
-    return pid > 0 ? 0 : pid;
 }

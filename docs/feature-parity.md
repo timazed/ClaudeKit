@@ -6,7 +6,7 @@ Baseline: local CodexKit `be2e9842f19d63add93bb3f0dab8690c9ae0631a` (2.0 develop
 
 See [verification](verification.md) for the platforms and versions covered by each test. Image generation is outside this comparison.
 
-The development SDK uses the [same Claude Code release](harness-updates.md) on both platforms. [Linux Lab](../Prototypes/StandaloneLinux/README.md) remains a separate on-device diagnostic. Its results cover the checks described in [verification](verification.md).
+The development SDK uses the [same Claude Code release](harness-updates.md) on both platforms.
 
 | Area | Implemented API | Qualification / differences |
 | --- | --- | --- |

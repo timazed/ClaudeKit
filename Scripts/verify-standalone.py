@@ -1,4 +1,4 @@
-"""Build, install and verify a separate fixture demo on a paired development iPhone."""
+"""Build, install and verify LibraryDemo on a paired development iPhone."""
 import argparse
 import json
 from pathlib import Path
@@ -8,7 +8,7 @@ import time
 
 ROOT = Path(__file__).resolve().parents[1]
 BUILD = ROOT / 'LibraryDemo/build-device'
-BUNDLE = 'ai.claudekit.demo.standalone'
+BUNDLE = 'ai.claudekit.demo'
 
 
 def device_command(device, operation, *args):
@@ -59,7 +59,7 @@ def main():
     pin = json.loads((ROOT / 'HarnessDemo/ThirdParty/claude-code.json').read_text())
     subprocess.run(['xcodebuild', '-quiet', '-project', 'LibraryDemo/LibraryDemo.xcodeproj',
                     '-scheme', 'LibraryDemo', '-destination', f'id={args.device}', '-derivedDataPath', str(BUILD),
-                    f'PRODUCT_BUNDLE_IDENTIFIER={BUNDLE}', 'CODE_SIGN_STYLE=Automatic', 'build'], cwd=ROOT, check=True)
+                    'CODE_SIGN_STYLE=Automatic', 'build'], cwd=ROOT, check=True)
     app = BUILD / 'Build/Products/Debug-iphoneos/LibraryDemo.app'
     result = device_command(args.device, ['install', 'app'], str(app))
     if result.returncode:
@@ -69,6 +69,10 @@ def main():
         second, restored = verify(args.device, Path(temp), pin, True)
         if first == second or thread != restored:
             raise RuntimeError('Expected a new iPhone process restoring the original thread')
+    result = device_command(args.device, ['process', 'launch'], '--terminate-existing', BUNDLE)
+    if result.returncode:
+        raise RuntimeError(result.stderr)
+    print('LibraryDemo launched in normal mode.')
 
 
 if __name__ == '__main__':

@@ -19,3 +19,4 @@ LibraryDemo/build*/
 *.mobileprovision
 Vendor/CKIsh.xcframework/
 Sources/ClaudeKitMacRuntime/Native/vendor/
+Scripts/EmbeddedLinux/Artifacts/

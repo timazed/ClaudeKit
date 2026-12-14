@@ -12,7 +12,3 @@ int ck_ish_launch(const char *root, const char *cwd, int argc, char **argv, cons
 
 // Stops only the named guest process group. Returns negative errno if absent.
 int ck_ish_stop(int pid);
-
-// Legacy demo entry using cwd "/", returning zero for a successful launch.
-int ck_ish_run(const char *root, int argc, char **argv, const char *envp,
-               int inputFD, int outputFD, int errorFD, void (*done)(int));

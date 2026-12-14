@@ -44,9 +44,7 @@ struct HarnessAssets: Decodable {
 }
 
 #if os(iOS)
-@_spi(Embedded) public struct EmbeddedGuest: Sendable {
-    public static func prepareLabRoot() throws -> URL { try installation.get().root }
-
+struct EmbeddedGuest: Sendable {
     let root: URL
     let version: String
     let digest: String

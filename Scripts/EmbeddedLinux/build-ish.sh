@@ -3,8 +3,8 @@
 # and intermediate products outside the app's bundled resources.
 set -euo pipefail
 scripts="$(cd "$(dirname "$0")" && pwd)"
-out="${1:-$scripts/../Artifacts}"
-vendor="${2:-$scripts/../../../Vendor}"
+out="${1:-$scripts/Artifacts}"
+vendor="${2:-$scripts/../../Vendor}"
 mkdir -p "$vendor"
 vendor="$(cd "$vendor" && pwd)"
 mkdir -p "$out"
@@ -38,7 +38,7 @@ LINK
 chmod +x "$work/ld.lld"
 export PATH="$work:$tools/bin:$PATH"
 mkdir -p headers
-cp "$scripts/../Sources/ck_ish.h" headers
+cp "$scripts/ck_ish.h" headers
 cat > headers/module.modulemap <<'MODULE'
 module CKIsh {
     header "ck_ish.h"
@@ -71,7 +71,7 @@ meson setup build-"$slice" --cross-file ios-cross.ini -Dguest_arch=arm64 --build
 ninja -C build-"$slice"
 flags=(-target $target -isysroot "$sdk")
 clang "${flags[@]}" -std=gnu11 -O3 -DGUEST_ARM64=1 -DENGINE_ASBESTOS=1 -DLOG_HANDLER_DPRINTF=1 \
-    -I. -Ibuild-"$slice" -I"$scripts/../Sources" -c "$scripts/ck_ish.c" -o ck_ish.o
+    -I. -Ibuild-"$slice" -I"$scripts" -c "$scripts/ck_ish.c" -o ck_ish.o
 # ck_ish includes kernel/init.c to access its file-descriptor helper.
 objects=()
 for object in build-"$slice"/libish.a.p/*.o; do
@@ -83,9 +83,9 @@ nm -u "$slice/libCKIsh.a" > "$slice/imports"
 grep -q '_geteuid$' "$slice/imports"
 cat > link-test.c <<'CHECK'
 #include "ck_ish.h"
-int main(void) { return ck_ish_run(0,0,0,0,0,0,0,0); }
+int main(void) { return ck_ish_stop(0); }
 CHECK
-clang "${flags[@]}" -I"$scripts/../Sources" link-test.c "$slice/libCKIsh.a" -lsqlite3 -lresolv -o link-test
+clang "${flags[@]}" -I"$scripts" link-test.c "$slice/libCKIsh.a" -lsqlite3 -lresolv -o link-test
 }
 build_slice iphoneos arm64-apple-ios18.0
 build_slice iphonesimulator arm64-apple-ios18.0-simulator

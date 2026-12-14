@@ -57,7 +57,7 @@ public actor ClaudeCodeDriver: HarnessDriving {
                                                         images: true, structuredOutput: true, ephemeralRequests: true, steering: true))
     }
 
-    @_spi(Embedded) public init(configuration: Configuration, transport: any ClaudeHarnessTransport,
+    init(configuration: Configuration, transport: any ClaudeHarnessTransport,
                                 capabilities: HarnessCapabilities) throws {
         self.transport = transport
         self.capabilities = capabilities

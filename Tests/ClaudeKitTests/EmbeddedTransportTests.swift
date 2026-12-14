@@ -1,7 +1,7 @@
 import Foundation
 import XCTest
 import ClaudeKitCore
-@_spi(Embedded) import ClaudeKitHarness
+@testable import ClaudeKitHarness
 
 final class EmbeddedTransportTests: XCTestCase {
     private struct Unavailable: ClaudeHarnessTransport {

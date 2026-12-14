@@ -3,7 +3,7 @@ import ClaudeKitCore
 
 /// Experimental integration point for an in-process host that speaks ClaudeKit's
 /// channel protocol. Injected hosts own their lifecycle and never fall back to Node.
-@_spi(Embedded) public protocol ClaudeHarnessTransport: Sendable {
+protocol ClaudeHarnessTransport: Sendable {
     func start(nodeExecutable: URL?) throws -> AsyncThrowingStream<JSONValue, Error>
     func write(_ value: JSONValue) async throws
     func shutdown()

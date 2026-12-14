@@ -4,7 +4,7 @@
 
 ## Unmodified Claude Code 2.1.346 on a physical iPhone
 
-On 15 December 2026, [Linux Lab](../Prototypes/StandaloneLinux/README.md) passed three checks on iPhone Duo. The CLI reported 2.1.346 and its SHA-256 matched Anthropic’s Linux ARM64 musl release. ClaudeKit’s Swift driver completed a local fixture turn with one Swift tool call, a text event and a matching final response. In a separate launch the driver obtained an official HTTPS authorization URL with an S256 PKCE challenge. The verifier checked each app process ID. The Mac only built, installed, launched and collected reports. Completed login, live inference and account persistence remain unverified.
+On 15 December 2026, the existing [LibraryDemo](../LibraryDemo/README.md) app ran Claude Code 2.1.346 in its own process on a physical iPhone 16 Pro Max. The verifier matched the Linux ARM64 musl executable’s SHA-256 against the pin and checked the app process ID. Two local fixture conversations made four Swift tool calls. A fresh app process resumed the original thread with zero repeated calls. The Mac built, installed and launched the app and collected the reports. Completed account login and live inference remain unverified.
 
 LibraryDemo passed all seven UI tests on an arm64 iPhone 17e simulator with the default SDK. These covered approval and denial, the demo gallery, two conversations and process restart, sign-in browser cancellation, request modes and structured recovery.
 
@@ -22,7 +22,7 @@ After bootstrap, connect an unlocked development iPhone and use its UDID from `x
 python3 Scripts/verify-standalone.py YOUR_IPHONE_UDID
 ```
 
-The [verifier](../Scripts/verify-standalone.py) installs a separately signed app with bundle ID `ai.claudekit.demo.standalone`. It compares each report with the device launch PID and the pinned Linux ARM64 musl executable checksum, then verifies the thread ID across restarts. This check uses no account credentials.
+The [verifier](../Scripts/verify-standalone.py) uses the existing LibraryDemo target and bundle ID `ai.claudekit.demo`. The fixture uses separate state and note files. After a successful check, the verifier opens LibraryDemo in normal mode. It compares each report with the device launch PID and the pinned Linux ARM64 musl executable checksum, then verifies the thread ID across restarts. This check uses no account credentials.
 
 ## Reproduce local checks
 

@@ -82,7 +82,7 @@ def stage(binary, destination, guest=None):
 
 
 def install(pin):
-    script = ROOT / 'Prototypes/StandaloneLinux/scripts/prepare-guest.py'
+    script = ROOT / 'Scripts/EmbeddedLinux/prepare-guest.py'
     helpers = runpy.run_path(str(script))
     helpers['main']()
     guest = helpers['BASE'] / 'guest'

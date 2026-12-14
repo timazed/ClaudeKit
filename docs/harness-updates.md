@@ -13,16 +13,16 @@ The [release pin](../HarnessDemo/ThirdParty/claude-code.json) selects one Claude
 
 Run `bash Scripts/bootstrap-library.sh` on an Apple silicon Mac with Xcode, Git and Python 3.9+ with pip and venv. Select the Node version in `.nvmrc` for desktop tests.
 
-1. The [installer](../Scripts/harness-update.py) verifies the executables against the pin. The [guest preparation script](../Prototypes/StandaloneLinux/scripts/prepare-guest.py) verifies an Alpine archive and selects the Linux loader, shell, certificates and supporting files.
+1. The [installer](../Scripts/harness-update.py) verifies the executables against the pin. The [guest preparation script](../Scripts/EmbeddedLinux/prepare-guest.py) verifies an Alpine archive and selects the Linux loader, shell, certificates and supporting files.
 2. Bootstrap stages the executables in 64 MiB parts with a copy of the pin in each platform’s resources. The SDK reassembles each executable and checks its digest before use.
-3. The [interpreter build](../Prototypes/StandaloneLinux/scripts/build-ish.sh) checks out a fixed iSH revision, applies the repository’s filesystem changes and builds `Vendor/CKIsh.xcframework`. Its build tools use a Python virtual environment.
+3. The [interpreter build](../Scripts/EmbeddedLinux/build-ish.sh) checks out a fixed iSH revision, applies the repository’s filesystem changes and builds `Vendor/CKIsh.xcframework`. Its build tools use a Python virtual environment.
 4. Bootstrap generates the LibraryDemo Xcode project. Resolve the local Swift package after this step.
 
 ## Standalone iPhone development
 
 Open `LibraryDemo/LibraryDemo.xcodeproj` and choose an arm64 iPhone or simulator. The default SDK transport runs the Linux executable locally. Each session has its own guest process and protocol pipes. Use `--fixture` to test with deterministic replies and Swift tools. Live requests go to Claude over the network.
 
-Run [standalone iPhone verification](verification.md#standalone-iphone-verification) to check the app process, release digest, native tools and conversation recovery. [Linux Lab](../Prototypes/StandaloneLinux/README.md) offers additional diagnostics in a separate app.
+Run [standalone iPhone verification](verification.md#standalone-iphone-verification) to check the app process, release digest, native tools and conversation recovery.
 
 ## Native macOS development
 
