@@ -53,7 +53,7 @@ Different threads can execute concurrently on one runtime. There is no fixed two
 
 Authentication, restore and whole-store migration remain exclusive. Creating a thread is allowed while another thread runs. Writes are ordered separately from model execution. A failed write stops further commits until restoration.
 
-No fixed worker cap does not imply unlimited device memory. Start only the concurrent work your app needs and qualify device resource use for that workload.
+Concurrent sessions share the device’s memory budget. Start only the concurrent work your app needs and qualify device resource use for that workload.
 
 ## Steering
 

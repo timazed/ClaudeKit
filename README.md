@@ -11,20 +11,13 @@ ClaudeKit runs the Claude Code agent loop inside your iOS app. The harness sends
 
 [Build your first SwiftUI assistant](docs/swiftui-assistant.md)
 
-## Claude Code versions
+## Claude Code 2.1.346
 
-| What you run | Claude Code | Where the harness runs |
-| --- | --- | --- |
-| [Linux Lab](Prototypes/StandaloneLinux/README.md) · experimental | **2.1.346** | Unmodified Linux ARM64 executable inside the iPhone app, with no Mac needed at runtime |
-| [Local SDK and LibraryDemo](LibraryDemo/README.md) · default | **2.1.337** | Adapted JavaScript on NodeMobile 18.19.1 on iPhone and simulator, or Node on macOS |
-| [Native macOS mode](docs/harness-updates.md#native-macos-development) · opt-in | **2.1.346** | Unmodified executable on an Apple silicon Mac |
-| [SwiftPM release 0.1.0-alpha.1](https://github.com/timazed/ClaudeKit/tree/0.1.0-alpha.1) | **2.1.330** | Prepared harness bundled with the published package |
+The SDK and [LibraryDemo](LibraryDemo/README.md) use one [verified Claude Code release](HarnessDemo/ThirdParty/claude-code.json). On iPhone and Apple silicon simulators, an embedded iSH interpreter runs Anthropic’s unmodified Linux ARM64 executable. No Mac or relay is needed at runtime. On Apple silicon Macs, ClaudeKit runs the native macOS executable.
 
 ## Installation
 
-For a published ClaudeKit version, choose **File → Add Package Dependencies** in Xcode, enter `https://github.com/timazed/ClaudeKit.git`, and select the exact version **0.1.0-alpha.1**. Release tags include the prepared harness and the arm64 device and simulator slices of NodeMobile.
-
-To develop ClaudeKit or run the repository demos, clone the repository and prepare the local Swift package. Bootstrap requires Python 3, Node, npm, and Xcode. Use the Node version in `.nvmrc` for desktop development.
+Use a local Swift package to try this experimental runtime. The published ClaudeKit release predates this change. Bootstrap requires Xcode, Python 3 with pip and venv, and Node (see `.nvmrc`).
 
 ```sh
 git clone https://github.com/timazed/ClaudeKit.git

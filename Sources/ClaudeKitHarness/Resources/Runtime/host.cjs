@@ -17,7 +17,7 @@ async function close(channel = 'main') {
   const old = channels.get(channel);
   if (!old) return;
   channels.delete(channel);
-  // Let NodeMobile leave native filesystem callbacks before exiting the isolate.
+  // Let Node leave native filesystem callbacks before exiting the isolate.
   // Interrupt a worker directly only if its event loop is unresponsive.
   const exited = new Promise(resolve => old.worker.once('exit', resolve));
   const timeout = setTimeout(() => { void old.worker.terminate(); }, 3000);

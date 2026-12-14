@@ -77,8 +77,7 @@ public actor ClaudeCodeDriver: HarnessDriving {
     }
     deinit { reader?.cancel(); transport.shutdown() }
 
-    /// Ends a desktop host. On iOS the process-wide Node host remains allocated;
-    /// keep and reuse the same driver for the lifetime of the application.
+    /// Ends this session. The iOS interpreter stays initialized for subsequent sessions.
     public func shutdown() async { await close(); reader?.cancel(); transport.shutdown() }
 
     public nonisolated func makeSessionDriver() throws -> (any HarnessDriving)? {

@@ -2,7 +2,7 @@
 import PackageDescription
 import Foundation
 
-let hasNode = FileManager.default.fileExists(atPath: URL(fileURLWithPath: #filePath).deletingLastPathComponent().appendingPathComponent("HarnessDemo/Vendor/NodeMobile.xcframework").path)
+let hasInterpreter = FileManager.default.fileExists(atPath: URL(fileURLWithPath: #filePath).deletingLastPathComponent().appendingPathComponent("Vendor/CKIsh.xcframework").path)
 
 let package = Package(
     name: "ClaudeKit",
@@ -39,13 +39,17 @@ let package = Package(
             dependencies: ["ClaudeKit"],
             path: "Sources/ClaudeKitUI"
         ),
-        .target(name: "ClaudeKitHarness", dependencies: [.target(name: "ClaudeKitCore")] +
-            (hasNode ? [.target(name: "NodeMobile", condition: .when(platforms: [.iOS]))] : []),
+        .target(name: "ClaudeKitMacRuntime", resources: [.copy("Native")]),
+        .target(name: "ClaudeKitHarness", dependencies: [
+            .target(name: "ClaudeKitCore"),
+            .target(name: "ClaudeKitMacRuntime", condition: .when(platforms: [.macOS]))
+        ] +
+            (hasInterpreter ? [.target(name: "CKIsh", condition: .when(platforms: [.iOS]))] : []),
             resources: [.copy("Resources/Runtime")]),
         .target(name: "ClaudeKitRealm", dependencies: ["ClaudeKit", .product(name: "RealmSwift", package: "realm-swift")]),
         .target(name: "ClaudeKitSQLite", dependencies: ["ClaudeKit"], linkerSettings: [.linkedLibrary("sqlite3")]),
         .testTarget(name: "ClaudeKitImportTests", dependencies: ["ClaudeKit"]),
         .testTarget(name: "ClaudeKitTests", dependencies: ["ClaudeKit", "ClaudeKitCore", "ClaudeKitHarness", "ClaudeKitUI", "ClaudeKitSQLite", "ClaudeKitRealm"]),
-    ] + (hasNode ? [.binaryTarget(name: "NodeMobile", path: "HarnessDemo/Vendor/NodeMobile.xcframework")] : []),
+    ] + (hasInterpreter ? [.binaryTarget(name: "CKIsh", path: "Vendor/CKIsh.xcframework")] : []),
     swiftLanguageModes: [.v5]
 )

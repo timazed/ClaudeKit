@@ -1,6 +1,7 @@
 #!/usr/bin/env python3
 """Stage an unmodified Linux CLI and minimal Alpine support files for a private iPhone test."""
 import hashlib
+import json
 from pathlib import Path
 import shutil
 import tarfile
@@ -8,8 +9,9 @@ import tempfile
 import urllib.request
 
 BASE = Path(__file__).resolve().parents[1] / "Artifacts"
-VERSION = "2.1.346"
-CLAUDE = "316c7820a6f841eb7cffb2613ac39fe37d921d8e440a47d4b8f9c003c67ccbb5"
+PIN = json.loads((BASE.parents[2] / "HarnessDemo/ThirdParty/claude-code.json").read_text())
+VERSION = PIN["version"]
+CLAUDE = PIN["platforms"]["linux-arm64-musl"]
 ALPINE = "ead8a4b37867bd19e7417dd078748e2312c0aea364403d96758d63ea8ff261ea"
 
 
@@ -35,6 +37,9 @@ def download(url, destination, expected):
 
 def main():
     BASE.mkdir(exist_ok=True)
+    (BASE / "EmbeddedHarnessPin.swift").write_text(
+        f'enum EmbeddedHarnessPin {{ static let version = "{VERSION}"\n'
+        f'    static let digest = "{CLAUDE}" }}\n')
     guest = BASE / "guest"
     for folder in ("bin", "lib", "etc/ssl/certs"):
         (guest / folder).mkdir(parents=True, exist_ok=True)

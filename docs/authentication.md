@@ -29,7 +29,7 @@ The iOS browser requests an ephemeral `ASWebAuthenticationSession`. Closing it d
 
 Use separate state, recovery and harness directories for different accounts. Do not point multiple unrelated app users at one store. Identity checks use metadata supplied by the harness; ClaudeKit does not implement a cross-provider user identity system.
 
-The iOS harness directory has file protection and is excluded from backup. Configure protection, retention and backup policy for your own projection/recovery stores as appropriate. Never log credential files, browser callback URLs or authorization codes as diagnostics.
+On iOS the configured harness directory selects a profile inside the app’s iSH guest filesystem. The SDK excludes the guest root from backup and enables file protection on profile directories. Configure protection, retention and backup policy for your own projection/recovery stores as appropriate. Never log credential files, browser callback URLs or authorization codes as diagnostics.
 
 ## Refresh and external failures
 

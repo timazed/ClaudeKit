@@ -1,10 +1,7 @@
-import base64
-import hashlib
 import importlib.util
 import io
 import json
 from pathlib import Path
-import tarfile
 import tempfile
 import unittest
 from unittest.mock import patch
@@ -15,7 +12,7 @@ spec.loader.exec_module(updater)
 
 
 class UpdateTests(unittest.TestCase):
-    def metadata(self, version='2.1.113', entry='cli.js'):
+    def metadata(self, version='2.1.113', entry='bin/claude.exe'):
         return {'name': updater.PACKAGE, 'version': version, 'bin': {'claude': entry}}
 
     def test_current_does_not_download_archive(self):
@@ -25,12 +22,23 @@ class UpdateTests(unittest.TestCase):
         self.assertIsNone(pin)
         self.assertEqual(fetch.call_count, 1)
 
-    def test_native_release_is_blocked(self):
-        with patch.object(updater, 'download', return_value=json.dumps(self.metadata(entry='bin/claude.exe')).encode()) as fetch:
-            report, pin = updater.candidate({'version': '2.1.112'})
-        self.assertEqual(report['status'], 'blocked')
-        self.assertIsNone(pin)
-        self.assertEqual(fetch.call_count, 1)
+    def manifest(self):
+        return {'version': self.metadata()['version'], 'platforms': {
+            platform: {'binary': 'claude', 'checksum': str(index) * 64}
+            for index, platform in enumerate(updater.PLATFORMS)}}
+
+    def responses(self, manifest):
+        return [json.dumps(self.metadata()).encode(), json.dumps(manifest).encode()]
+
+    def test_missing_platform_is_blocked(self):
+        for platform in updater.PLATFORMS:
+            manifest = self.manifest()
+            del manifest['platforms'][platform]
+            with patch.object(updater, 'download', side_effect=self.responses(manifest)):
+                report, pin = updater.candidate({'version': '2.1.112'})
+            self.assertEqual(report['status'], 'blocked')
+            self.assertIn(platform, report['reason'])
+            self.assertIsNone(pin)
 
     def test_blocked_cli_preserves_pin_and_reports_status(self):
         for flags, expected in [([], 2), (['--allow-blocked'], 0)]:
@@ -41,7 +49,7 @@ class UpdateTests(unittest.TestCase):
                 pin.write_text(original)
                 args = ['harness-update.py', 'check', '--write-candidate', '--report', str(report), *flags]
                 with patch.object(updater, 'PIN', pin), patch('sys.argv', args), \
-                     patch.object(updater, 'download', return_value=json.dumps(self.metadata(entry='bin/claude.exe')).encode()), \
+                     patch.object(updater, 'download', side_effect=self.responses(dict(self.manifest(), platforms={}))), \
                      patch('sys.stdout', new_callable=io.StringIO):
                     self.assertEqual(updater.main(), expected)
                 self.assertEqual(pin.read_text(), original)
@@ -64,48 +72,39 @@ class UpdateTests(unittest.TestCase):
                 self.assertFalse(report.exists())
                 self.assertEqual(pin.read_text(), original)
 
-    def test_candidate_hashes_verified_archive(self):
-        package = self.metadata()
-        output = io.BytesIO()
-        with tarfile.open(fileobj=output, mode='w:gz') as archive:
-            for name in updater.FILES:
-                data = json.dumps(package).encode() if name == 'package.json' else b'fixture'
-                member = tarfile.TarInfo('package/' + name)
-                member.size = len(data)
-                archive.addfile(member, io.BytesIO(data))
-        data = output.getvalue()
-        package['dist'] = {'tarball': 'https://registry.npmjs.org/example.tgz', 'integrity': 'sha512-' + base64.b64encode(hashlib.sha512(data).digest()).decode()}
-        with patch.object(updater, 'download', side_effect=[json.dumps(package).encode(), data]):
+    def test_candidate_pins_both_executables(self):
+        manifest = self.manifest()
+        with patch.object(updater, 'download', side_effect=self.responses(manifest)):
             report, pin = updater.candidate({'version': '2.1.112'})
         self.assertEqual(report['status'], 'candidate')
-        self.assertEqual(pin['cli_sha256'], hashlib.sha256(b'fixture').hexdigest())
-        package['dist']['integrity'] = 'sha512-invalid'
-        with patch.object(updater, 'download', side_effect=[json.dumps(package).encode(), data]):
-            with self.assertRaisesRegex(ValueError, 'integrity'):
-                updater.candidate({'version': '2.1.112'})
+        self.assertEqual(pin['version'], manifest['version'])
+        self.assertEqual(pin['platforms'], {k: v['checksum'] for k, v in manifest['platforms'].items()})
 
-    def test_install_bundles_verified_pin_for_both_runtimes(self):
-        package = self.metadata()
-        output = io.BytesIO()
-        with tarfile.open(fileobj=output, mode='w:gz') as archive:
-            for name in updater.FILES:
-                data = json.dumps(package).encode() if name == 'package.json' else b'fixture'
-                member = tarfile.TarInfo('package/' + name)
-                member.size = len(data)
-                archive.addfile(member, io.BytesIO(data))
-        data = output.getvalue()
-        pin = dict(package=updater.PACKAGE, version=package['version'],
-                   tarball='https://registry.npmjs.org/example.tgz',
-                   archive_sha256=hashlib.sha256(data).hexdigest(),
-                   cli_sha256=hashlib.sha256(b'fixture').hexdigest())
+    def test_manifest_must_match_release_and_have_valid_digests(self):
+        malformed = self.manifest()
+        malformed['platforms']['darwin-arm64']['checksum'] = 'invalid'
+        for manifest in [malformed, dict(self.manifest(), version='1.0.0')]:
+            with patch.object(updater, 'download', side_effect=self.responses(manifest)):
+                with self.assertRaises(ValueError):
+                    updater.candidate({'version': '2.1.112'})
+
+    def test_stage_replaces_previous_parts_and_omits_guest_executable(self):
         with tempfile.TemporaryDirectory() as directory:
             root = Path(directory)
-            with patch.object(updater, 'ROOT', root), patch.object(updater, 'download', return_value=data):
-                updater.install(pin)
-            for relative in ('HarnessDemo/Runtime', 'Sources/ClaudeKitHarness/Resources/Runtime'):
-                installed = root / relative / 'vendor/claude-code'
-                self.assertEqual(json.loads((installed / 'harness-pin.json').read_text()), pin)
-                self.assertEqual(hashlib.sha256((installed / 'cli.js').read_bytes()).hexdigest(), pin['cli_sha256'])
+            guest = root / 'guest'
+            guest.mkdir()
+            binary = guest / 'claude'
+            binary.write_bytes(b'abcdefg')
+            (guest / 'support').write_bytes(b'helper')
+            dest = root / 'vendor'
+            dest.mkdir()
+            (dest / 'part-999').touch()
+            with patch.object(updater, 'PART_SIZE', 3):
+                updater.stage(binary, dest, guest)
+            self.assertEqual((dest / 'harness-pin.json').read_bytes(), updater.PIN.read_bytes())
+            self.assertEqual([p.read_bytes() for p in sorted(dest.glob('part-*'))], [b'abc', b'def', b'g'])
+            self.assertFalse((dest / 'guest/claude').exists())
+            self.assertEqual((dest / 'guest/support').read_bytes(), b'helper')
 
     def test_downgrade_rejected(self):
         with patch.object(updater, 'download', return_value=json.dumps(self.metadata('2.1.100')).encode()):

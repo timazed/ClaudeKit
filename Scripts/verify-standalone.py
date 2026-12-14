@@ -41,7 +41,7 @@ def verify(device, directory, pin, resume):
         if runtime['pid'] != pid:
             continue  # Ignore evidence left by an earlier launch.
         expected = {'platform': 'ios', 'jitless': True, 'harnessVersion': pin['version'],
-                    'harnessSHA256': pin['cli_sha256']}
+                    'harnessSHA256': pin['platforms']['linux-arm64-musl']}
         if any(runtime.get(key) != value for key, value in expected.items()):
             raise RuntimeError('Expected the pinned embedded harness running inside the iPhone app')
         calls = 0 if resume else 4

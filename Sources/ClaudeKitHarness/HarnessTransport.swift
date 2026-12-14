@@ -1,8 +1,7 @@
 import Foundation
 import ClaudeKitCore
-#if os(iOS) && canImport(NodeMobile)
-import NodeMobile
-import Darwin
+#if os(macOS)
+import ClaudeKitMacRuntime
 #endif
 
 final class RawHarnessTransport: @unchecked Sendable {
@@ -12,37 +11,30 @@ final class RawHarnessTransport: @unchecked Sendable {
     #if os(macOS)
     private var process: Process?
     #endif
-    #if os(iOS)
-    private static let ownershipLock = NSLock()
-    private static var started = false
+    #if os(macOS)
+    private static let executable: Result<URL, Error> = Result {
+        guard let assets = MacRuntime.assets else { throw HarnessAssets.missing }
+        let pin = try HarnessAssets.load(assets)
+        let executable = URL.cachesDirectory.appendingPathComponent("ClaudeKit/" + pin.version + "/claude")
+        _ = try pin.install(from: assets, to: executable, platform: "darwin-arm64")
+        return executable
+    }
     #endif
 
     func start(nodeExecutable: URL?) throws -> AsyncThrowingStream<JSONValue, Error> {
         guard let root = Bundle.module.url(forResource: "Runtime", withExtension: nil),
-              FileManager.default.fileExists(atPath: root.appendingPathComponent("vendor/claude-code/harness-pin.json").path) else {
+              FileManager.default.fileExists(atPath: root.appendingPathComponent("vendor/harness-pin.json").path) else {
             throw AgentRuntimeError(code: "runtime_assets_missing", message: "Run Scripts/bootstrap-library.sh before building the app.")
         }
         let bootstrap = root.appendingPathComponent("host.cjs")
         let events = AsyncThrowingStream<JSONValue, Error>(bufferingPolicy: .bufferingOldest(512)) { continuation = $0 }
         let args = ["--jitless", "--no-short-builtin-calls", "--regexp-interpret-all", "--stack-size=864", bootstrap.path]
-        #if os(iOS) && canImport(NodeMobile)
-        Self.ownershipLock.lock()
-        guard !Self.started else { Self.ownershipLock.unlock(); throw AgentRuntimeError(code: "runtime_already_owned", message: "The shared embedded Node host has already started. Relaunch the app if it stopped.") }
-        Self.started = true; Self.ownershipLock.unlock()
-        signal(SIGPIPE, SIG_IGN)
-        setenv("CLAUDEKIT_INPUT_FD", String(input.fileHandleForReading.fileDescriptor), 1)
-        setenv("CLAUDEKIT_OUTPUT_FD", String(output.fileHandleForWriting.fileDescriptor), 1)
-        let thread = Thread { [self] in
-            var pointers = (["node"] + args).map { strdup($0) }; pointers.append(nil)
-            let count = Int32(pointers.count - 1)
-            let code = pointers.withUnsafeMutableBufferPointer { node_start(count, $0.baseAddress) }
-            pointers.compactMap { $0 }.forEach { free($0) }
-            continuation?.finish(throwing: AgentRuntimeError(code: "host_stopped", message: "Embedded Node stopped (\(code)). Relaunch the app."))
-        }
-        thread.name = "ClaudeKit.Node"; thread.stackSize = 16 * 1024 * 1024; thread.qualityOfService = .userInitiated; thread.start()
-        #elseif os(macOS)
+        #if os(macOS)
         guard let nodeExecutable else { throw AgentRuntimeError(code: "node_path_required", message: "Supply a local Node executable for the macOS development host.") }
         let child = Process(); child.executableURL = nodeExecutable; child.arguments = args
+        var env = ProcessInfo.processInfo.environment
+        if env["CLAUDEKIT_NATIVE_CLI"] == nil { env["CLAUDEKIT_NATIVE_CLI"] = try Self.executable.get().path }
+        child.environment = env
         child.standardInput = input; child.standardOutput = output; child.standardError = FileHandle.nullDevice
         child.terminationHandler = { [weak self] _ in self?.continuation?.finish(throwing: AgentRuntimeError(code: "host_stopped", message: "The local harness host stopped.")) }
         try child.run(); process = child

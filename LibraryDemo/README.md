@@ -2,7 +2,7 @@
 
 [Documentation index](../docs/index.md)
 
-A small SwiftUI app consuming `ClaudeKit` and `ClaudeKitUI` through a local Swift package. Runtime configuration automatically creates the official harness driver. The demo only customizes harness settings to select its optional fixture mode; its automated verifier accesses driver diagnostics to check process identity. App code does not implement a second agent loop or directly import NodeMobile.
+LibraryDemo uses the local `ClaudeKit` and `ClaudeKitUI` package products. The default driver runs the [pinned Claude Code executable](../HarnessDemo/ThirdParty/claude-code.json) through iSH inside the iOS app. You can use the app without a companion Mac or remote worker. Live conversations need internet access. The published SwiftPM alpha predates this integration.
 
 ## Demo gallery
 
@@ -47,19 +47,20 @@ The app is named **ClaudeKit Demo**, bundle ID `ai.claudekit.demo`. It is separa
 
 ## Deterministic verification
 
-Launch arguments:
+Choose a launch mode in **Edit Scheme → Run → Arguments**.
 
 | Arguments | Behavior |
 | --- | --- |
 | none | Real Claude-account sign-in and model service |
-| `--fixture` | Interactive demo using the official harness and a local deterministic model |
+| `--fixture` | Interactive demo using the official harness with local sample replies |
 | `--fixture --verify` | Automatically approve demo tools and verify A → B → A in one app process |
-| `--fixture --verify-parity` | Verify image input, JSON output, ephemeral turns, memory, and logout on embedded Node |
+| `--fixture --verify-parity` | Verify image input, JSON output, ephemeral turns, memory, and logout on the embedded harness |
+| `--fixture --verify-formats` | Verify JSON Lines, XML and replay of a recovery receipt |
 | `--fixture --verify-resume` | After a process restart, restore A without calling native tools again |
 
-The automated verifier writes `Documents/library-proof.json` and `Documents/library-resume.json`. It checks exact conversation recall, distinct A/B contents, expected tool counts, and identical Swift/Node process IDs. Fixture and account modes use separate harness directories and app state stores.
+The automated verifier writes `Documents/library-proof.json` and `Documents/library-resume.json`. It checks conversation recall, distinct A/B contents, tool counts and the iOS app process ID. The interpreter assigns a separate guest process ID to the CLI. Fixture and account modes use separate harness profiles and app state stores. See [physical iPhone verification](../docs/verification.md#standalone-iphone-verification) for the automated device run.
 
-Run the Swift package suite with the local Node development host:
+On an Apple silicon Mac, run the package suite with Node from `.nvmrc`.
 
 ```sh
 CLAUDEKIT_RUN_HARNESS_TESTS=1 \
@@ -67,9 +68,9 @@ CLAUDEKIT_NODE="$(command -v node)" \
 swift test
 ```
 
-Node 24.14.0 was used for desktop fixture tests; iOS always uses the bundled NodeMobile 18.19.1. Without the environment flag, the official-harness integration test is skipped and the other tests still run.
+The macOS Node adapter launches the native Claude Code process. The environment flag enables integration tests using the official executable. iOS uses the Linux ARM64 musl build of the same release.
 
-Run UI tests on a selected arm64 simulator:
+Run UI tests on a selected arm64 simulator.
 
 ```sh
 xcodebuild -project LibraryDemo/LibraryDemo.xcodeproj \
@@ -87,4 +88,4 @@ The UI suite uses fixture mode for tool/session tests. Its sign-in test opens th
 - [LibraryDemoUITests.swift](Tests/LibraryDemoUITests.swift): device UI acceptance tests.
 - [Evidence](Evidence/README.md): recorded results and their limits.
 
-The demo has been built for simulator and device targets, and simulator UI regressions run in this pass. `--fixture --verify-formats` checks JSONL and XML after native tool work and replay of a recovery receipt through the embedded official harness. The original image-input acceptance path is retained; no image-generation work was added. See [verification results](../docs/verification-pending.md) and the [feature matrix](../docs/feature-parity.md). Remote/APNs, Realm, and concurrent sessions have library/server examples rather than controls in this small demo.
+See [verification results](../docs/verification.md) and the [feature matrix](../docs/feature-parity.md). Remote jobs, APNs, Realm and concurrent sessions have separate library or server examples.

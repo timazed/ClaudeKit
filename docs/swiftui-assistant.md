@@ -6,7 +6,7 @@ Start with the runnable LibraryDemo on an arm64 iPhone simulator. It includes th
 
 ## 1. Launch a fixture conversation
 
-Follow [installation](../README.md#installation), then open `LibraryDemo/LibraryDemo.xcodeproj`. Select the LibraryDemo scheme. Under **Edit Scheme → Run → Arguments**, add `--fixture`. Run the app, create a conversation, and send the prefilled note request. Approve both calls. The final reply contains the note read back from the app’s file.
+Follow the [local package instructions](sdk-integration.md#develop-from-a-checkout), then open `LibraryDemo/LibraryDemo.xcodeproj`. Select the LibraryDemo scheme. Under **Edit Scheme → Run → Arguments**, add `--fixture`. Run the app, create a conversation, and send the prefilled note request. Approve both calls. The final reply contains the note read back from the app’s file.
 
 ## 2. Connect your app to the runtime
 

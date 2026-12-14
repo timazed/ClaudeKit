@@ -25,18 +25,6 @@
 			"isa" = "PBXBuildFile";
 			"fileRef" = "59F5E8F504327711C05CD2C9";
 		};
-		"C4740E4CA28C9C8D6A8447AE" = {
-			"isa" = "PBXFileReference";
-			"lastKnownFileType" = "folder";
-			"path" = "Runtime";
-			"sourceTree" = "<group>";
-		};
-		"004D162CBCC52957F95FB815" = {
-			"isa" = "PBXFileReference";
-			"lastKnownFileType" = "wrapper.xcframework";
-			"path" = "Vendor/NodeMobile.xcframework";
-			"sourceTree" = "<group>";
-		};
 		"38A007151ABE87CC01A5B6E9" = {
 			"isa" = "PBXFileReference";
 			"explicitFileType" = "wrapper.application";

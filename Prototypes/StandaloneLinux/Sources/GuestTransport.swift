@@ -1,3 +1,4 @@
+import CKIsh
 import Foundation
 import CryptoKit
 import ClaudeKit
@@ -5,8 +6,8 @@ import ClaudeKit
 
 /// One interpreter instance per app launch. All writes are serialized on the writer queue.
 final class GuestTransport: ClaudeHarnessTransport, @unchecked Sendable {
-    static let version = "2.1.346"
-    static let digest = "316c7820a6f841eb7cffb2613ac39fe37d921d8e440a47d4b8f9c003c67ccbb5"
+    static let version = EmbeddedHarnessPin.version
+    static let digest = EmbeddedHarnessPin.digest
     private static let limit = 8 * 1024 * 1024
     private let root: URL
     private let port: UInt16?

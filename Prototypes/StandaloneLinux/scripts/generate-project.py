@@ -30,38 +30,32 @@ def build_file(item):
 
 sources = sorted({p.name for p in (root / 'Sources').glob('*.swift')} | {'GuestSession.swift', 'LinuxLabApp.swift', 'Fixture.swift'})
 files = [file('Sources/' + name, 'sourcecode.swift') for name in sources]
-header = file('Sources/ck_ish.h', 'sourcecode.c.h')
+files.append(file('Artifacts/EmbeddedHarnessPin.swift', 'sourcecode.swift'))
 plist = file('Sources/Info.plist', 'text.plist.xml')
-guest = file('Artifacts/guest', 'folder')
 product = add('product', 'PBXFileReference', explicitFileType='wrapper.application',
               path='LinuxLab.app', sourceTree='BUILT_PRODUCTS_DIR', includeInIndex=0)
 products = add('products', 'PBXGroup', children=[product], name='Products', sourceTree='<group>')
-add('root', 'PBXGroup', children=files + [header, plist, guest, products], sourceTree='<group>')
+add('root', 'PBXGroup', children=files + [plist, products], sourceTree='<group>')
 package = add('local package', 'XCLocalSwiftPackageReference', relativePath='../..')
 dependencies = [add(name + ' product', 'XCSwiftPackageProductDependency', productName=name)
                 for name in ['ClaudeKit', 'ClaudeKitHarness']]
 phases = []
-for kind, items in [('Sources', files), ('Frameworks', []), ('Resources', [guest])]:
+for kind, items in [('Sources', files), ('Frameworks', [])]:
     phases.append(add(kind, 'PBX' + kind + 'BuildPhase', buildActionMask=2147483647,
                       files=[build_file(i) for i in items], runOnlyForDeploymentPostprocessing=0))
 
 objects[ref('Frameworks')]['files'] = [
     add(item + ' build', 'PBXBuildFile', productRef=item) for item in dependencies
 ]
-# SwiftPM embeds and signs NodeMobile when the local package supplies the binary target.
-phases.append(add('embed', 'PBXCopyFilesBuildPhase', buildActionMask=2147483647,
-                  dstPath='', dstSubfolderSpec=10, files=[], name='Embed Frameworks',
-                  runOnlyForDeploymentPostprocessing=0))
+# ClaudeKitHarness supplies the CKIsh binary target via SwiftPM.
 
 base = dict(CLANG_ENABLE_MODULES='YES', SDKROOT='iphoneos', IPHONEOS_DEPLOYMENT_TARGET='18.0',
             SWIFT_VERSION='5.0', ARCHS='arm64', ENABLE_USER_SCRIPT_SANDBOXING='YES')
 target = dict(PRODUCT_NAME='$(TARGET_NAME)', PRODUCT_BUNDLE_IDENTIFIER='ai.claudekit.linuxlab',
               DEVELOPMENT_TEAM='T9G4574SJG', CODE_SIGN_STYLE='Automatic', INFOPLIST_FILE='Sources/Info.plist',
               TARGETED_DEVICE_FAMILY='1', SUPPORTED_PLATFORMS='iphoneos', SUPPORTS_MACCATALYST='NO',
-              SWIFT_OBJC_BRIDGING_HEADER='Sources/ck_ish.h', MARKETING_VERSION='0.1.0',
-              CURRENT_PROJECT_VERSION='1', ENABLE_DEBUG_DYLIB='NO',
-              LD_RUNPATH_SEARCH_PATHS=['$(inherited)', '@executable_path/Frameworks'],
-              OTHER_LDFLAGS=['$(inherited)', '$(SRCROOT)/Artifacts/libCKIsh.a', '-lsqlite3', '-lresolv'])
+              MARKETING_VERSION='0.1.0',
+              CURRENT_PROJECT_VERSION='1', ENABLE_DEBUG_DYLIB='NO')
 for owner, settings in [('project', base), ('target', target)]:
     configs = []
     for name in ['Debug', 'Release']:

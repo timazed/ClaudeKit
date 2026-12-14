@@ -5,9 +5,7 @@ const path = require('node:path');
 const os = require('node:os');
 const assert = require('node:assert/strict');
 const root = path.resolve(__dirname, '../..');
-const native = process.platform === 'darwin' && process.env.CLAUDEKIT_NATIVE_CLI;
-const pin = native ? require('../../Sources/ClaudeKitHarness/Resources/Runtime/macos-pin.json')
-  : require('../../HarnessDemo/ThirdParty/claude-code.json');
+const pin = require('../../HarnessDemo/ThirdParty/claude-code.json');
 const directory = fs.mkdtempSync(path.join(os.tmpdir(), 'claudekit-workers-'));
 const child = spawn(process.execPath, ['--jitless', '--no-short-builtin-calls', '--regexp-interpret-all',
   path.join(root, 'Sources/ClaudeKitHarness/Resources/Runtime/host.cjs')], { stdio: ['pipe', 'pipe', 'pipe'] });
@@ -30,8 +28,8 @@ child.stdout.on('data', chunk => {
       if (e.type === 'host_error') throw new Error(e.message);
       if (e.type === 'host_runtime') {
         assert.equal(e.harnessVersion, pin.version);
-        assert.equal(e.harnessSHA256, native ? pin.binary_sha256 : pin.cli_sha256);
-        if (native) assert.ok(e.harnessPID > 0 && e.harnessPID !== pid);
+        assert.equal(e.harnessSHA256, pin.platforms['darwin-arm64']);
+        assert.ok(e.harnessPID > 0 && e.harnessPID !== pid);
         assert.equal(e.pid,pid); active.threadId=e.threadId;
         input({ type:'control_request', request_id:'init', request:{subtype:'initialize',sdkMcpServers:['ios']} });
       }

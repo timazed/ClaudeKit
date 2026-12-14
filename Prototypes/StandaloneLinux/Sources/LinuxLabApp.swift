@@ -1,3 +1,4 @@
+@_spi(Embedded) import ClaudeKitHarness
 import Foundation
 import SwiftUI
 import SafariServices
@@ -6,37 +7,6 @@ import SafariServices
 struct LinuxLabApp: App {
     var body: some Scene {
         WindowGroup { HarnessView() }
-    }
-}
-
-private enum GuestFiles {
-    static func prepare() throws -> URL {
-        guard let source = Bundle.main.url(forResource: "guest", withExtension: nil) else {
-            throw CocoaError(.fileNoSuchFile)
-        }
-        let fm = FileManager.default
-        var root = URL.applicationSupportDirectory.appending(path: "guest", directoryHint: .isDirectory)
-        try fm.createDirectory(at: root, withIntermediateDirectories: true)
-        var settings = URLResourceValues()
-        settings.isExcludedFromBackup = true
-        try root.setResourceValues(settings)
-        // Keep the guest home and session files across launches. Refresh the bundled
-        // Linux runtime from the signed app so an upgrade cannot run a stale binary.
-        for item in try fm.contentsOfDirectory(at: source, includingPropertiesForKeys: nil) {
-            let target = root.appendingPathComponent(item.lastPathComponent)
-            if fm.fileExists(atPath: target.path) {
-                if ["root", "workspace"].contains(item.lastPathComponent) { continue }
-                try fm.removeItem(at: target)
-            }
-            try fm.copyItem(at: item, to: target)
-        }
-        for path in ["tmp", "root", "dev/pts", "workspace", "proc", "usr/bin"] {
-            try fm.createDirectory(at: root.appendingPathComponent(path), withIntermediateDirectories: true)
-        }
-        for path in ["bin/claude", "bin/sh", "lib/ld-musl-aarch64.so.1"] {
-            try fm.setAttributes([.posixPermissions: 0o755], ofItemAtPath: root.appendingPathComponent(path).path)
-        }
-        return root
     }
 }
 
@@ -124,7 +94,7 @@ private struct HarnessView: View {
                 guard !started else { return }
                 started = true
                 do {
-                    let root = try await Task.detached(priority: .userInitiated) { try GuestFiles.prepare() }.value
+                    let root = try await Task.detached(priority: .userInitiated) { try EmbeddedGuest.prepareLabRoot() }.value
                     session.start(root: root, versionOnly: versionOnly)
                 } catch { self.error = error.localizedDescription }
             }
