@@ -1,6 +1,6 @@
 # Release ClaudeKit through SwiftPM
 
-A ClaudeKit tag identifies a Swift SDK version. The [Claude Code pin](../HarnessDemo/ThirdParty/claude-code.json) identifies the executable version included in that SDK. The published **0.1.0-alpha.1** tag predates the iSH integration. No new version has been published for this checkout. Use a [local package](sdk-integration.md#develop-from-a-checkout) to try the development runtime.
+A ClaudeKit tag identifies a Swift SDK version. The [Claude Code pin](../HarnessDemo/ThirdParty/claude-code.json) identifies the executable version included in that SDK. See the [release notes](release-notes.md) for the candidate and [published tags](https://github.com/timazed/ClaudeKit/tags) for availability.
 
 ## Test a release candidate
 

@@ -6,7 +6,7 @@ ClaudeKit is a development alpha. Prefer the current account/harness products fo
 
 ## Current API
 
-The published SwiftPM alpha predates the current iSH runtime. The earlier Messages API products and compatibility wrappers have been removed. Use `ClaudeKit` and optional `ClaudeKitUI`, following [SDK integration](sdk-integration.md).
+The first SwiftPM alpha predates the current iSH runtime. The earlier Messages API products and compatibility wrappers have been removed. Use `ClaudeKit` and optional `ClaudeKitUI`, following [SDK integration](sdk-integration.md).
 
 ## Moving to the embedded Linux runtime
 

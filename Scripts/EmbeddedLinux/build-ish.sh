@@ -15,13 +15,12 @@ revision=8a61cd5d3a6e226d6a56cfd556123b8658225f69
 
 # Always isolate git apply from any checkout surrounding the build directory.
 git init --quiet "$work"
-if [[ -n "${ISH_SOURCE:-}" ]]; then
-    git -C "$ISH_SOURCE" archive "$revision" | tar -xf - -C "$work"
-else
-    git -C "$work" fetch --quiet --depth=1 https://github.com/OpenMinis/ish-arm64.git "$revision"
-    git -C "$work" checkout --quiet --detach "$revision"
-fi
 cd "$work"
+git fetch --quiet --depth=1 "${ISH_SOURCE:-https://github.com/OpenMinis/ish-arm64.git}" "$revision"
+git checkout --quiet --detach "$revision"
+if [[ -n "${ISH_SOURCE_ARCHIVE:-}" ]]; then
+    git archive --format=tar.gz --prefix=ish/ "$revision" > "$ISH_SOURCE_ARCHIVE"
+fi
 git apply "$scripts/realfs.patch"
 
 tools="${ISH_TOOLS:-$out/ish-tools}"

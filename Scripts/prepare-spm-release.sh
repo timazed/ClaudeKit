@@ -17,8 +17,17 @@ git clone --quiet --no-local --no-tags "$root" "$destination"
 git -C "$destination" switch --quiet --detach "$source_commit"
 (
   cd "$destination"
-  bash Scripts/bootstrap-library.sh
-  git add --force -- Vendor/CKIsh.xcframework \
+  ISH_SOURCE_ARCHIVE="$PWD/ThirdPartyNotices/ish-source.tar.gz" bash Scripts/bootstrap-library.sh
+  # Source archives match the checksums in Alpine's pinned APKBUILD recipes.
+  cd ThirdPartyNotices
+  curl -fsSL --retry 3 https://busybox.net/downloads/busybox-1.37.0.tar.bz2 -o busybox-1.37.0.tar.bz2
+  curl -fsSL --retry 3 https://distfiles.alpinelinux.org/distfiles/v3.21/ca-certificates-20241121.tar.bz2 -o ca-certificates-20241121.tar.bz2
+  shasum -a 256 --check <<'CHECKSUMS'
+3311dff32e746499f4df0d5df04d7eb396382d7e108bb9250e7b519b837043a4  busybox-1.37.0.tar.bz2
+6ef7bc56cc0e0b307d99a3c494119686091cc1d4ad08986d68aa089dd00c7788  ca-certificates-20241121.tar.bz2
+CHECKSUMS
+  cd ..
+  git add --force -- ThirdPartyNotices Vendor/CKIsh.xcframework \
     Sources/ClaudeKitHarness/Resources/Runtime/vendor \
     Sources/ClaudeKitMacRuntime/Native/vendor
   git -c user.name=ClaudeKit -c user.email=release@users.noreply.github.com \

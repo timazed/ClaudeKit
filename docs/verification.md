@@ -2,9 +2,9 @@
 
 [Documentation index](index.md)
 
-## Unmodified Claude Code 2.1.346 on a physical iPhone
+## Unmodified Claude Code 2.1.347 on a physical iPhone
 
-On 15 December 2026, the existing [LibraryDemo](../LibraryDemo/README.md) app ran Claude Code 2.1.346 in its own process on a physical iPhone 16 Pro Max. The verifier matched the Linux ARM64 musl executable’s SHA-256 against the pin and checked the app process ID. Two local fixture conversations made four Swift tool calls. A fresh app process resumed the original thread with zero repeated calls. The Mac built, installed and launched the app and collected the reports. Completed account login and live inference remain unverified.
+On 15 December 2026, the existing [LibraryDemo](../LibraryDemo/README.md) app ran Claude Code 2.1.347 in its own process on a physical iPhone 16 Pro Max. The verifier matched the Linux ARM64 musl executable’s SHA-256 against the pin and checked the app process ID. Two local fixture conversations made four Swift tool calls. A fresh app process resumed the original thread with zero repeated calls. The Mac built, installed and launched the app and collected the reports. Completed account login and live inference remain unverified.
 
 LibraryDemo passed all seven UI tests on an arm64 iPhone 17e simulator with the default SDK. These covered approval and denial, the demo gallery, two conversations and process restart, sign-in browser cancellation, request modes and structured recovery.
 

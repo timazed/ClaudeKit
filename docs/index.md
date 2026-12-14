@@ -4,7 +4,7 @@
 
 ClaudeKit exposes Claude Code through a Swift API. The checkout uses [one Claude Code release](../HarnessDemo/ThirdParty/claude-code.json) across iOS and macOS. On iPhone the unmodified Linux ARM64 executable runs inside the app through iSH. On Apple silicon Macs the SDK starts the native macOS executable.
 
-For this runtime, [develop from a checkout](sdk-integration.md#develop-from-a-checkout). The [published SwiftPM alpha](sdk-integration.md#install-a-version-with-swiftpm) predates this change. No new SDK version has been released.
+See the [release notes](release-notes.md) and [SwiftPM installation instructions](sdk-integration.md#install-a-version-with-swiftpm). For unpublished changes, [develop from a checkout](sdk-integration.md#develop-from-a-checkout).
 
 ## Start building
 

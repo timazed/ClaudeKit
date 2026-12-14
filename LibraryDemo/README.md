@@ -2,7 +2,7 @@
 
 [Documentation index](../docs/index.md)
 
-LibraryDemo uses the local `ClaudeKit` and `ClaudeKitUI` package products. The default driver runs the [pinned Claude Code executable](../HarnessDemo/ThirdParty/claude-code.json) through iSH inside the iOS app. You can use the app without a companion Mac or remote worker. Live conversations need internet access. The published SwiftPM alpha predates this integration.
+LibraryDemo uses the local `ClaudeKit` and `ClaudeKitUI` package products. The default driver runs the [pinned Claude Code executable](../HarnessDemo/ThirdParty/claude-code.json) through iSH inside the iOS app. You can use the app without a companion Mac or remote worker. Live conversations need internet access. The first SwiftPM alpha predates this integration.
 
 ## Demo gallery
 
