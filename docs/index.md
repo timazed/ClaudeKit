@@ -2,7 +2,9 @@
 
 [ClaudeKit README](../README.md)
 
-ClaudeKit embeds the official Claude Code harness and exposes a Swift application API. These guides describe the current development alpha. They document implemented behavior rather than assuming every CodexKit API has a Claude equivalent.
+ClaudeKit exposes the Claude Code harness through a Swift API. [Check the harness version for your installation](../README.md#claude-code-versions).
+
+[Linux Lab](../Prototypes/StandaloneLinux/README.md) runs unmodified Claude Code **2.1.346** entirely on a physical iPhone. The default SDK guides below cover the **2.1.337** development harness. The [published SwiftPM alpha](sdk-integration.md#install-a-version-with-swiftpm) bundles **2.1.330**.
 
 ## Start building
 

@@ -6,7 +6,7 @@ Baseline: local CodexKit `be2e9842f19d63add93bb3f0dab8690c9ae0631a` (2.0 develop
 
 The user authorized verification on 19 October. Current build/test results are recorded in [verification results](verification-pending.md). Image generation is excluded. This is capability alignment, not an assertion that two different harnesses have identical protocols or production qualification.
 
-Claude Code 2.1.337 provides the inference and tool loop through the [Node adaptation](harness-updates.md). Swift adds app integration and policy enforcement.
+The table covers the default development SDK with Claude Code **2.1.337** through the [Node adaptation](harness-updates.md). [Linux Lab](../Prototypes/StandaloneLinux/README.md) runs **2.1.346** on a physical iPhone and has a [separate verification record](verification.md#unmodified-claude-code-21346-on-a-physical-iphone).
 
 | Area | Implemented API | Qualification / differences |
 | --- | --- | --- |

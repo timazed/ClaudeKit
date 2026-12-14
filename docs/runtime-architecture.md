@@ -2,7 +2,9 @@
 
 [Documentation index](index.md)
 
-ClaudeKit integrates an official model/tool loop with native application capabilities. It does not implement a second Swift inference loop.
+ClaudeKit’s Swift driver connects the Claude Code agent loop to native app tools. The diagram shows the default development runtime, which runs Claude Code **2.1.337** in Node workers.
+
+[Linux Lab](../Prototypes/StandaloneLinux/README.md) uses the same driver with an experimental transport. It runs the unmodified Claude Code **2.1.346** Linux ARM64 executable through an interpreter in the iPhone app process. It supports one ephemeral session per launch.
 
 ```mermaid
 flowchart LR

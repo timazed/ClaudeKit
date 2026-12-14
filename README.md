@@ -9,7 +9,16 @@ ClaudeKit runs the Claude Code agent loop inside your iOS app. The harness sends
 
 **iOS 18+ · macOS 14+ · Swift tools 6.0 · Development alpha**
 
-[Build your first SwiftUI assistant](docs/swiftui-assistant.md) · [Run unmodified Claude Code 2.1.346 on a physical iPhone](Prototypes/StandaloneLinux/README.md)
+[Build your first SwiftUI assistant](docs/swiftui-assistant.md)
+
+## Claude Code versions
+
+| What you run | Claude Code | Where the harness runs |
+| --- | --- | --- |
+| [Linux Lab](Prototypes/StandaloneLinux/README.md) · experimental | **2.1.346** | Unmodified Linux ARM64 executable inside the iPhone app, with no Mac needed at runtime |
+| [Local SDK and LibraryDemo](LibraryDemo/README.md) · default | **2.1.337** | Adapted JavaScript on NodeMobile 18.19.1 on iPhone and simulator, or Node on macOS |
+| [Native macOS mode](docs/harness-updates.md#native-macos-development) · opt-in | **2.1.346** | Unmodified executable on an Apple silicon Mac |
+| [SwiftPM release 0.1.0-alpha.1](https://github.com/timazed/ClaudeKit/tree/0.1.0-alpha.1) | **2.1.330** | Prepared harness bundled with the published package |
 
 ## Installation
 
@@ -71,4 +80,4 @@ See [capture details and reproduction](docs/images/demo/README.md) and [the demo
 
 The [documentation index](docs/index.md) covers integration and feature guides. See the [feature matrix](docs/feature-parity.md) for platform limits and [verification](docs/verification.md) for the scope of fixture and live-account evidence.
 
-This checkout adapts Claude Code **2.1.337** for the embedded NodeMobile **18.19.1** host. Bootstrap verifies the official native archive, extracts its module graph, and converts it for Node. On Apple silicon Macs, developers can also [run Claude Code **2.1.346** as a native process](docs/harness-updates.md#native-macos-development). [Harness updates](docs/harness-updates.md) · [Third-party provenance](HarnessDemo/ThirdParty/README.md)
+[Harness updates](docs/harness-updates.md) · [Third-party provenance](HarnessDemo/ThirdParty/README.md)

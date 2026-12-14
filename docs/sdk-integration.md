@@ -8,7 +8,9 @@ The current package targets iOS 18+ and macOS 14+. Embedded NodeMobile contains 
 
 ### Install a version with SwiftPM
 
-Use the repository URL `https://github.com/timazed/ClaudeKit.git` with an exact [published version](https://github.com/timazed/ClaudeKit/tags). For the first alpha, add these entries to your manifest.
+Use the repository URL `https://github.com/timazed/ClaudeKit.git` with an exact [published version](https://github.com/timazed/ClaudeKit/tags). ClaudeKit **0.1.0-alpha.1** ships with Claude Code **2.1.330**. A local checkout uses **2.1.337** by default. To run the unmodified **2.1.346** executable on a physical iPhone, build [Linux Lab](../Prototypes/StandaloneLinux/README.md) separately.
+
+For the first alpha, add these entries to your manifest.
 
 ```swift
 // In dependencies
