@@ -6,7 +6,19 @@
 
 On 14 December 2026, all 34 Swift tests passed on macOS with each harness using local fixtures. Both the adapted 2.1.337 harness and the [optional native 2.1.346 process](harness-updates.md#native-macos-development) completed the A → B → A session test with two approved tools per new conversation and no repeated calls on resume. Five JavaScript tests and eight updater tests passed.
 
-The embedded 2.1.337 harness passed all seven LibraryDemo UI tests on an iPhone 17e simulator. The unsigned iPhone build succeeded. The sign-in check covered the browser and cancellation. Physical devices, completed account login and live inference remain unverified.
+The embedded 2.1.337 harness passed all seven LibraryDemo UI tests on an iPhone 17e simulator. The unsigned iPhone build succeeded. The sign-in check covered the browser and cancellation. Completed account login and live inference remain unverified for this pin.
+
+### Standalone iPhone verification
+
+On 15 December 2026, the adapted 2.1.337 harness ran on a physical iPhone Duo in the same process as LibraryDemo. NodeMobile 18.19.1 ran with JIT disabled. The local Messages API fixture supplied responses for two conversations with four Swift tool calls. A fresh app process resumed the original thread with zero repeated tool calls. The Mac handled building, installation, launch and report collection only. The app contained the harness, fixture and tools.
+
+After bootstrap, connect an unlocked development iPhone and use its UDID from `xcrun devicectl list devices`.
+
+```sh
+python3 Scripts/verify-standalone.py YOUR_IPHONE_UDID
+```
+
+The [verifier](../Scripts/verify-standalone.py) installs a separately signed app with bundle ID `ai.claudekit.demo.standalone`. It compares each report with the device launch PID and the pinned CLI checksum, then verifies the thread ID across restarts. This check uses no account credentials.
 
 ## Claude Code 2.1.330
 
