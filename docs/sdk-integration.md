@@ -8,20 +8,7 @@ The local package targets iOS 18+ and macOS 14+. Its default harness supports ar
 
 ### Install a version with SwiftPM
 
-The [published SDK](https://github.com/timazed/ClaudeKit/tags) is **0.1.0-alpha.1**. That tag includes the previous embedded runtime. No tag has been published with the new iSH runtime. Use the [local package](#develop-from-a-checkout) to build the current SDK.
-
-For the first alpha, add these entries to your manifest.
-
-```swift
-// In dependencies
-.package(url: "https://github.com/timazed/ClaudeKit.git", exact: "0.1.0-alpha.1")
-
-// In your app target’s dependencies
-.product(name: "ClaudeKit", package: "ClaudeKit"),
-.product(name: "ClaudeKitUI", package: "ClaudeKit")
-```
-
-Xcode’s **Add Package Dependencies** accepts the same URL and exact version. A tag fixes the runtime resources that ship with that version. See [SwiftPM releases](swiftpm-releases.md) for the packaging and verification steps.
+The [published SDK](https://github.com/timazed/ClaudeKit/tags) predates the current harness. Use the [local package](#develop-from-a-checkout) for this runtime until a new [SwiftPM release](swiftpm-releases.md) is available.
 
 ### Develop from a checkout
 

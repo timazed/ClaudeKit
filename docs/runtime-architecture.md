@@ -30,7 +30,7 @@ Imports do not launch the host. Constructing the default configuration creates i
 
 The harness owns account authentication, provider requests, tool iteration and model conversation state. Swift owns app-facing threads/messages, tool schemas/executors, approval presentation, policy enforcement and output validation/storage.
 
-On iOS the app links `CKIsh`. The interpreter hosts a Linux ARM64 environment in the app process. Each open session has a guest process, protocol pipes and its own lifecycle. Sessions belonging to the same profile share a workspace, configuration and cache. The host app PID identifies the iOS process. The guest PID identifies a session inside the interpreter.
+On iOS the app links `CKIsh`. The interpreter hosts a Linux ARM64 environment in the app process. Each open session has a guest process, protocol pipes and its own lifecycle. The interpreter starts one Claude Code session at a time to avoid failures during concurrent initialization. The startup queue advances on the first control response, cancellation, failure or a 30-second timeout. Initialized sessions can run turns and wait for approvals concurrently. Sessions belonging to the same profile share a workspace, configuration and cache. The host app PID identifies the iOS process. The guest PID identifies a session inside the interpreter.
 
 On Apple silicon Macs a Node process hosts the protocol adapter and starts the native macOS Claude Code binary. On both platforms the SDK assembles packaged executable parts and checks their SHA-256 against the [release pin](harness-updates.md). iOS fixture mode starts a temporary Swift Messages endpoint on loopback. Claude Code handles model orchestration and tool requests even when a fixture supplies the model replies.
 

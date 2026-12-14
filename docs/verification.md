@@ -8,6 +8,8 @@ On 15 December 2026, [Linux Lab](../Prototypes/StandaloneLinux/README.md) passed
 
 LibraryDemo passed all seven UI tests on an arm64 iPhone 17e simulator with the default SDK. These covered approval and denial, the demo gallery, two conversations and process restart, sign-in browser cancellation, request modes and structured recovery.
 
+A clean consumer resolved a local SwiftPM test tag, completed A → B → A with four Swift tool calls and restored A in a new process with no repeated tool calls. This test did not publish a release.
+
 The macOS SDK passed the Swift suite with fixture tests enabled. The native worker check completed A → B → A with four approved tool calls and no repeated calls on resume. Five JavaScript tests and nine updater tests passed.
 
 [Earlier verification reports](https://github.com/timazed/ClaudeKit/blob/d5bd1ab12c750c3a09dd9fdaaf27869ebf32d4b1/docs/verification.md) cover the previous runtime.

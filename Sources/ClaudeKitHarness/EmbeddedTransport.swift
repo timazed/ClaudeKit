@@ -51,6 +51,8 @@ actor EmbeddedTransport: ClaudeHarnessTransport {
                 guard active === run else { return }
                 let port = try await run.fixture?.start()
                 guard active === run else { run.fixture?.stop(); return }
+                await EmbeddedStartup.shared.acquire(until: run.output.initialization)
+                guard active === run else { return }
                 try run.launch(guest: guest, options: options, port: port)
             } catch {
                 guard active === run else { return }
@@ -84,6 +86,30 @@ actor EmbeddedTransport: ClaudeHarnessTransport {
             }
         default: throw EmbeddedFault.invalidPacket
         }
+    }
+}
+
+// Simultaneous Bun CLI initialization in the shared interpreter can terminate
+// one of the guests. Queue only the handshake, never a turn or an approval.
+// Keep the predecessor in the chain if a waiting generation is cancelled.
+private actor EmbeddedStartup {
+    static let shared = EmbeddedStartup()
+    private var tail: Task<Void, Never>?
+
+    func acquire(until initialized: (stream: AsyncStream<Void>, continuation: AsyncStream<Void>.Continuation)) async {
+        let previous = tail
+        tail = Task {
+            await previous?.value
+            // Match the driver's control timeout even if a client never sends
+            // initialize or a guest gets stuck before the first response.
+            let deadline = Task {
+                do { try await Task.sleep(nanoseconds: 30_000_000_000) } catch { return }
+                initialized.continuation.finish()
+            }
+            for await _ in initialized.stream {}
+            deadline.cancel()
+        }
+        await previous?.value
     }
 }
 
@@ -264,6 +290,7 @@ private final class EmbeddedRun {
 private final class EmbeddedOutput: @unchecked Sendable {
     let logout: Bool
     let done = DispatchSemaphore(value: 0)
+    let initialization = AsyncStream<Void>.makeStream()
     private let stream: AsyncThrowingStream<JSONValue, Error>.Continuation
     private let id: String
     private let lock = NSLock()
@@ -277,13 +304,19 @@ private final class EmbeddedOutput: @unchecked Sendable {
 
     func cancel() {
         lock.lock(); cancelled = true; lock.unlock()
+        initialization.continuation.finish()
     }
 
     func emit(_ event: JSONValue) {
         lock.lock(); defer { lock.unlock() }
         guard !cancelled else { return }
+        switch event["type"]?.stringValue {
+        case "control_response", "host_logged_out", "host_error": initialization.continuation.finish()
+        default: break
+        }
         if case .dropped = stream.yield(.object(["generation": .string(id), "event": event])) {
             cancelled = true
+            initialization.continuation.finish()
             stream.finish(throwing: EmbeddedFault.tooLarge)
         }
     }
