@@ -1,6 +1,6 @@
 # Harness Lab: official Claude Code inside iOS
 
-This standalone SwiftUI demo embeds **the adapted Claude Code 2.1.330 module graph** in NodeMobile 18.19.1, with JIT disabled. The harness executes inside the iOS app process. It does not use ClaudeKit's Swift agent loop, launch a remote harness, or implement a replacement agent loop.
+This standalone SwiftUI demo embeds **the adapted Claude Code 2.1.337 module graph** in NodeMobile 18.19.1, with JIT disabled. The harness executes inside the iOS app process. It does not use ClaudeKit's Swift agent loop, launch a remote harness, or implement a replacement agent loop.
 
 The native host uses the CLI's SDK JSON control protocol directly. An SDK-type MCP server exposes two tools implemented in Swift: write `Documents/Workspace/proof.txt`, then read it back. The official harness controls tool dispatch, permission requests, streaming, conversation state, and transcript persistence.
 

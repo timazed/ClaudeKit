@@ -1,6 +1,6 @@
 # Claude Code module adaptation
 
-The SDK and Harness Lab reuse this directory’s extraction and conversion scripts for Claude Code **2.1.330**. The [shared release pin](../../HarnessDemo/ThirdParty/claude-code.json) identifies the input and compiled entry. Run `bash Scripts/bootstrap-library.sh` from the repository root to prepare the SDK. The standalone experiment below has its own app ID and fixture.
+The SDK and Harness Lab reuse this directory’s extraction and conversion scripts for Claude Code **2.1.337**. The [shared release pin](../../HarnessDemo/ThirdParty/claude-code.json) identifies the input and compiled entry. Run `bash Scripts/bootstrap-library.sh` from the repository root to prepare the SDK. The standalone experiment below has its own app ID and fixture.
 
 ## Historical device evidence for 2.1.308
 
@@ -23,7 +23,7 @@ Reports: [tool loop](Evidence/iphone-tool-loop.json), [resume](Evidence/iphone-r
 
 1. The official macOS ARM64 package is pinned in the shared release manifest. Download verifies npm SHA-512 integrity and the binary SHA-256. No native desktop executable is run.
 2. `scripts/extract.py` reads the Bun module table and preserves the release’s source modules/assets and their identities under ignored `Artifacts/extracted`. The original JavaScript is not committed.
-3. `scripts/prepare.cjs` verifies source hashes and converts the JavaScript modules to CommonJS for Node 18. This handles the current bundle's mixed ESM/require cycles. Original extracted files remain unchanged. For 2.1.330, regexpu-core also converts the terminal-width module’s Unicode sets expression so the logout command loads on NodeMobile 18. Desktop native `.node` addons are omitted from the device runtime.
+3. `scripts/prepare.cjs` verifies source hashes and converts the JavaScript modules to CommonJS for Node 18. This handles the current bundle's mixed ESM/require cycles. Original extracted files remain unchanged. For 2.1.337, regexpu-core also converts the terminal-width module’s Unicode sets expression so the logout command loads on NodeMobile 18. Desktop native `.node` addons are omitted from the device runtime.
 4. `Runtime/bun.cjs` maps Bun virtual paths and text assets, provides the small host API subset needed by this path, and loads core-js standard JavaScript polyfills. Unimplemented Bun properties remain absent so upstream feature detection can use its fallbacks. Missing-property accesses are logged. This is not full Bun compatibility.
 5. **iOS compatibility patch.** The generated setup module’s version guard permits iOS to continue below Node 22. The original guard is checked before replacement. Runtime evidence still reports the actual Node 18.19.1 and `nodeVersionGateException: true`. This bypass is a feasibility experiment, not proof that Node 18 satisfies the current harness's runtime requirements.
 6. `CLAUDE_CODE_TMPDIR` points at the app's writable temporary directory. Dedicated pipes and native tools are reused from HarnessDemo in isolated source copies.

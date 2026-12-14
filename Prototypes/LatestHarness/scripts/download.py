@@ -1,5 +1,6 @@
 #!/usr/bin/env python3
 """Verify the pinned native npm archive and materialize the inputs for extraction."""
+import argparse
 import base64
 import hashlib
 import json
@@ -8,9 +9,16 @@ import urllib.request
 from pathlib import Path
 
 root = Path(__file__).resolve().parents[1]
-pin = json.loads((root.parents[1] / 'HarnessDemo/ThirdParty/claude-code.json').read_text())
+parser = argparse.ArgumentParser()
+parser.add_argument('--macos', action='store_true', help='Prepare the optional macOS executable instead of extraction inputs')
+native = parser.parse_args().macos
+manifest = ('Sources/ClaudeKitHarness/Resources/Runtime/macos-pin.json' if native
+            else 'HarnessDemo/ThirdParty/claude-code.json')
+pin = json.loads((root.parents[1] / manifest).read_text())
 artifacts = root / 'Artifacts'
-artifacts.mkdir(exist_ok=True)
+if native:
+    artifacts = artifacts / 'macos'
+artifacts.mkdir(parents=True, exist_ok=True)
 archive = artifacts / 'claude-native.tgz'
 package_name = '@anthropic-ai/claude-code-darwin-arm64'
 tarball = f"https://registry.npmjs.org/{package_name}/-/claude-code-darwin-arm64-{pin['version']}.tgz"
@@ -32,6 +40,9 @@ with tarfile.open(archive) as source:
     binary = source.extractfile('package/claude').read()
     if hashlib.sha256(binary).hexdigest() != pin['binary_sha256']:
         raise ValueError('Native executable checksum mismatch')
-    (artifacts / 'claude-native').write_bytes(binary)
+    target = artifacts / ('claude' if native else 'claude-native')
+    target.write_bytes(binary)
+    if native:
+        target.chmod(0o755)
     for name in ('LICENSE.md', 'README.md'):
         (artifacts / name).write_bytes(source.extractfile('package/' + name).read())

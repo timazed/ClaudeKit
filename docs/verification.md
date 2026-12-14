@@ -2,6 +2,12 @@
 
 [Documentation index](index.md)
 
+## Claude Code 2.1.337 and 2.1.346
+
+On 14 December 2026, all 34 Swift tests passed on macOS with each harness using local fixtures. Both the adapted 2.1.337 harness and the [optional native 2.1.346 process](harness-updates.md#native-macos-development) completed the A → B → A session test with two approved tools per new conversation and no repeated calls on resume. Five JavaScript tests and eight updater tests passed.
+
+The embedded 2.1.337 harness passed all seven LibraryDemo UI tests on an iPhone 17e simulator. The unsigned iPhone build succeeded. The sign-in check covered the browser and cancellation. Physical devices, completed account login and live inference remain unverified.
+
 ## Claude Code 2.1.330
 
 On 23 November 2026, the bootstrapped SDK passed 34 Swift tests with harness fixtures enabled on macOS using Node 24.14.0. The four JavaScript tests, eight updater tests, and desktop A → B → A worker session check passed. The sign-in smoke test verified the official PKCE URL and loopback callback.

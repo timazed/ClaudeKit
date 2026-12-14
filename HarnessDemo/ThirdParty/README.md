@@ -1,6 +1,6 @@
 # Third-party components
 
-The demo and SDK build their harness from Anthropic’s official darwin-arm64 npm archive. The [manifest](claude-code.json) pins release 2.1.330, npm integrity, the original binary hash, and the adapted entry hash. Bootstrap extracts the module graph, transforms it with esbuild, and ships the package’s README and license alongside ws and core-js with their notices. The iOS adaptation changes one Node version check. Generated assets are ignored by Git. This checkout supports local development. See the [adaptation details](../../docs/harness-updates.md).
+The demo and SDK build their harness from Anthropic’s official darwin-arm64 npm archive. The [manifest](claude-code.json) pins release 2.1.337, npm integrity, the original binary hash, and the adapted entry hash. Bootstrap extracts the module graph, transforms it with esbuild, and ships the package’s README and license alongside ws and core-js with their notices. The iOS adaptation changes one Node version check. Generated assets are ignored by Git. This checkout supports local development. See the [adaptation details](../../docs/harness-updates.md).
 
 NodeMobile comes from [1Conan's nodejs-mobile v18.19.1-ios](https://github.com/1Conan/nodejs-mobile/releases/tag/v18.19.1-ios). See `Nodejs-mobile-LICENSE.txt`, including bundled dependency notices. The stock nodejs-mobile v18.20.4 build was also tested and failed on both simulator and device while parsing a Unicode property regular expression in the official CLI. Its failure evidence is retained.
 

@@ -71,4 +71,4 @@ See [capture details and reproduction](docs/images/demo/README.md) and [the demo
 
 The [documentation index](docs/index.md) covers integration and feature guides. See the [feature matrix](docs/feature-parity.md) for platform limits and [verification](docs/verification.md) for the scope of fixture and live-account evidence.
 
-ClaudeKit adapts Claude Code **2.1.330** for the embedded NodeMobile **18.19.1** host. Bootstrap verifies the official native archive, extracts its module graph, and converts it for Node. The iOS adaptation includes a version-specific Node compatibility change. [Harness updates](docs/harness-updates.md) · [Third-party provenance](HarnessDemo/ThirdParty/README.md)
+This checkout adapts Claude Code **2.1.337** for the embedded NodeMobile **18.19.1** host. Bootstrap verifies the official native archive, extracts its module graph, and converts it for Node. On Apple silicon Macs, developers can also [run Claude Code **2.1.346** as a native process](docs/harness-updates.md#native-macos-development). [Harness updates](docs/harness-updates.md) · [Third-party provenance](HarnessDemo/ThirdParty/README.md)

@@ -6,6 +6,21 @@ The version, download URL and SHA-256 checksums live in [claude-code.json](../Ha
 
 The current pin uses the official ARM64 native archive. Bootstrap checks its npm SHA-512 integrity, package identity and executable SHA-256. It extracts the Bun graph without executing the desktop binary, converts JavaScript modules to CommonJS with pinned esbuild, and bundles the resulting graph with the Bun adapter, ws, core-js and upstream notices. Startup checks the compiled entry’s SHA-256. iOS uses a narrowly scoped exception to the upstream Node 22 version guard on NodeMobile 18.19.1. The build also translates the logout path’s Unicode emoji expression for Node 18 using pinned regexpu-core. macOS and CI use Node 24.14.0.
 
+## Native macOS development
+
+The SDK and demos embed **2.1.337**. The later published darwin-arm64 archives through **2.1.346** contain no JavaScript source in the CLI entry point. NodeMobile cannot load the Bun bytecode. The macOS development host defaults to the same adapted harness as iOS.
+
+On an Apple silicon Mac, run these commands after bootstrap to test the [pinned native 2.1.346 executable](../Sources/ClaudeKitHarness/Resources/Runtime/macos-pin.json).
+
+```sh
+python3 Prototypes/LatestHarness/scripts/download.py --macos
+export CLAUDEKIT_NATIVE_CLI="$PWD/Prototypes/LatestHarness/Artifacts/macos/claude"
+node Tests/HarnessIntegration/worker-sessions.cjs
+CLAUDEKIT_RUN_HARNESS_TESTS=1 CLAUDEKIT_NODE="$(command -v node)" swift test
+```
+
+For an app launched from Xcode, set `CLAUDEKIT_NATIVE_CLI` to the absolute executable path in the Run scheme and keep supplying `nodeExecutable` to the SDK. The Node host verifies the binary SHA-256 before starting a separate Claude process per session. The executable runs with the host user's permissions, outside the embedded JavaScript shims. An invalid path or checksum fails startup. Unset the variable to restore the embedded harness. The macOS executable stays outside the Swift package resources.
+
 ## Scheduled release checks
 
 1. Reads official registry metadata without executing package install scripts.

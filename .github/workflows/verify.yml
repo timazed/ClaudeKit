@@ -25,6 +25,11 @@ jobs:
       - run: CLAUDEKIT_RUN_HARNESS_TESTS=1 CLAUDEKIT_NODE="$(command -v node)" swift test
       - run: node --test Tests/RuntimeJS/*.test.cjs RemoteServer/*.test.mjs
       - run: node Tests/HarnessIntegration/worker-sessions.cjs
+      - name: Verify native macOS sessions
+        if: runner.arch == 'ARM64'
+        run: |
+          python3 Prototypes/LatestHarness/scripts/download.py --macos
+          CLAUDEKIT_NATIVE_CLI="$PWD/Prototypes/LatestHarness/Artifacts/macos/claude" node Tests/HarnessIntegration/worker-sessions.cjs
       - name: iOS device build
         run: xcodebuild -project LibraryDemo/LibraryDemo.xcodeproj -scheme LibraryDemo -destination 'generic/platform=iOS' CODE_SIGNING_ALLOWED=NO build
       - name: iOS arm64 simulator build
