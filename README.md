@@ -9,7 +9,7 @@ ClaudeKit runs the Claude Code agent loop inside your iOS app. The harness sends
 
 **iOS 18+ · macOS 14+ · Swift tools 6.0 · Development alpha**
 
-[Build your first SwiftUI assistant](docs/swiftui-assistant.md)
+[Build your first SwiftUI assistant](docs/swiftui-assistant.md) · [Run unmodified Claude Code 2.1.346 on a physical iPhone](Prototypes/StandaloneLinux/README.md)
 
 ## Installation
 

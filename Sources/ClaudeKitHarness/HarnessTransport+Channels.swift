@@ -1,8 +1,16 @@
 import Foundation
 import ClaudeKitCore
 
+/// Experimental integration point for an in-process host that speaks ClaudeKit's
+/// channel protocol. Injected hosts own their lifecycle and never fall back to Node.
+@_spi(Embedded) public protocol ClaudeHarnessTransport: Sendable {
+    func start(nodeExecutable: URL?) throws -> AsyncThrowingStream<JSONValue, Error>
+    func write(_ value: JSONValue) async throws
+    func shutdown()
+}
+
 /// Every driver owns a logical channel; iOS shares exactly one native Node instance.
-final class HarnessTransport: @unchecked Sendable {
+final class HarnessTransport: ClaudeHarnessTransport, @unchecked Sendable {
     #if os(iOS)
     private let channel = UUID().uuidString
     private let hub = HarnessChannelHub.shared

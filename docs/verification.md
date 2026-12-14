@@ -2,6 +2,10 @@
 
 [Documentation index](index.md)
 
+## Unmodified Claude Code 2.1.346 on a physical iPhone
+
+On 15 December 2026, [Linux Lab](../Prototypes/StandaloneLinux/README.md) passed three checks on iPhone Duo. The CLI reported 2.1.346 and its SHA-256 matched Anthropic’s Linux ARM64 musl release. ClaudeKit’s Swift driver completed a local fixture turn with one Swift tool call, a text event and a matching final response. In a separate launch the driver obtained an official HTTPS authorization URL with an S256 PKCE challenge. The verifier checked each app process ID. The Mac only built, installed, launched and collected reports. Completed login, live inference and account persistence remain unverified.
+
 ## Claude Code 2.1.337 and 2.1.346
 
 On 14 December 2026, all 34 Swift tests passed on macOS with each harness using local fixtures. Both the adapted 2.1.337 harness and the [optional native 2.1.346 process](harness-updates.md#native-macos-development) completed the A → B → A session test with two approved tools per new conversation and no repeated calls on resume. Five JavaScript tests and eight updater tests passed.

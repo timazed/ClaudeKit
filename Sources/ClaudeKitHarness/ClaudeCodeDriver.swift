@@ -19,9 +19,9 @@ public actor ClaudeCodeDriver: HarnessDriving {
             self.storageDirectory = storageDirectory ?? FileManager.default.urls(for: .applicationSupportDirectory, in: .userDomainMask)[0].appendingPathComponent("ClaudeKitHarness/\(mode)")
         }
     }
-    public nonisolated let capabilities = HarnessCapabilities(sessionSwitching: true, maximumConcurrentExecutions: .max, images: true, structuredOutput: true, ephemeralRequests: true, steering: true)
+    public nonisolated let capabilities: HarnessCapabilities
     nonisolated let configuration: Configuration
-    let transport = HarnessTransport()
+    let transport: any ClaudeHarnessTransport
     var reader: Task<Void, Never>?
     var generation = ""
     var session: HarnessSessionConfiguration?
@@ -52,6 +52,15 @@ public actor ClaudeCodeDriver: HarnessDriving {
     public internal(set) var runtimeEvidence: JSONValue?
 
     public init(configuration: Configuration = .init()) throws {
+        try self.init(configuration: configuration, transport: HarnessTransport(),
+                      capabilities: HarnessCapabilities(sessionSwitching: true, maximumConcurrentExecutions: .max,
+                                                        images: true, structuredOutput: true, ephemeralRequests: true, steering: true))
+    }
+
+    @_spi(Embedded) public init(configuration: Configuration, transport: any ClaudeHarnessTransport,
+                                capabilities: HarnessCapabilities) throws {
+        self.transport = transport
+        self.capabilities = capabilities
         guard configuration.storageDirectory.isFileURL else { throw AgentRuntimeError(code: "invalid_directory", message: "Storage must be a local directory.") }
         self.configuration = configuration
         for name in ["Workspace", "Config", "Cache"] {
@@ -72,7 +81,10 @@ public actor ClaudeCodeDriver: HarnessDriving {
     /// keep and reuse the same driver for the lifetime of the application.
     public func shutdown() async { await close(); reader?.cancel(); transport.shutdown() }
 
-    public nonisolated func makeSessionDriver() throws -> (any HarnessDriving)? { try ClaudeCodeDriver(configuration: configuration) }
+    public nonisolated func makeSessionDriver() throws -> (any HarnessDriving)? {
+        guard transport is HarnessTransport else { return nil }
+        return try ClaudeCodeDriver(configuration: configuration)
+    }
 
     public func open(_ configuration: HarnessSessionConfiguration) async throws -> ClaudeAccount? {
         guard runWaiter == nil, !opening, !authenticating else { throw failure("runtime_busy", "The harness is busy.") }

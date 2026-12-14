@@ -1,0 +1,39 @@
+diff --git a/fs/real.c b/fs/real.c
+index f5aaae1..b8feab2 100644
+--- a/fs/real.c
++++ b/fs/real.c
+@@ -107,6 +107,11 @@ struct fd *realfs_open(struct mount *mount, const char *path, int flags, int mod
+     struct fd *fd = fd_create(&realfs_fdops);
+     fd->real_fd = fd_no;
+     fd->dir = NULL;
++    // Keep fstat consistent with stat for guest memory-device placeholders.
++    // generic_openat dispatches through dev_open based on the fstat result.
++    dev_t_ devnum = realfs_devnum_for_path(path);
++    if (dev_major(devnum) == MEM_MAJOR)
++        fd->stat.rdev = devnum;
+
+     /* Bind-mount change tracker: any open that may modify the file fires an
+      * upsert event. The hook is intentionally agnostic about path layout —
+@@ -135,8 +140,10 @@ static void copy_stat(struct statbuf *fake_stat, struct stat *real_stat) {
+     fake_stat->inode = real_stat->st_ino;
+     fake_stat->mode = real_stat->st_mode;
+     fake_stat->nlink = real_stat->st_nlink;
+-    fake_stat->uid = real_stat->st_uid;
+-    fake_stat->gid = real_stat->st_gid;
++    // The app account owns the private guest tree. Expose that owner as
++    // the guest init account in both stat and fstat without host chown.
++    fake_stat->uid = real_stat->st_uid == geteuid() ? 0 : real_stat->st_uid;
++    fake_stat->gid = real_stat->st_gid == getegid() ? 0 : real_stat->st_gid;
+     fake_stat->rdev = dev_fake_from_real(real_stat->st_rdev);
+     fake_stat->size = real_stat->st_size;
+     fake_stat->blksize = real_stat->st_blksize;
+@@ -174,5 +181,9 @@ int realfs_fstat(struct fd *fd, struct statbuf *fake_stat) {
+     if (fstat(fd->real_fd, &real_stat) < 0)
+         return errno_map();
+     copy_stat(fake_stat, &real_stat);
++    if (dev_major(fd->stat.rdev) == MEM_MAJOR) {
++        fake_stat->mode = S_IFCHR | 0666;
++        fake_stat->rdev = fd->stat.rdev;
++    }
+     return 0;
+ }

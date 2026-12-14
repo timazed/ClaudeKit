@@ -6,9 +6,13 @@ The version, download URL and SHA-256 checksums live in [claude-code.json](../Ha
 
 The current pin uses the official ARM64 native archive. Bootstrap checks its npm SHA-512 integrity, package identity and executable SHA-256. It extracts the Bun graph without executing the desktop binary, converts JavaScript modules to CommonJS with pinned esbuild, and bundles the resulting graph with the Bun adapter, ws, core-js and upstream notices. Startup checks the compiled entry’s SHA-256. iOS uses a narrowly scoped exception to the upstream Node 22 version guard on NodeMobile 18.19.1. The build also translates the logout path’s Unicode emoji expression for Node 18 using pinned regexpu-core. macOS and CI use Node 24.14.0.
 
+## Standalone iPhone development
+
+[Linux Lab](../Prototypes/StandaloneLinux/README.md) uses the ClaudeKit driver with a separate interpreter transport and the verified Linux ARM64 musl executable. It runs **2.1.346** on the phone. The NodeMobile updater does not manage this target. When updating it, compare both pins against the official release manifest, rebuild the guest and run the physical phone verifier.
+
 ## Native macOS development
 
-The SDK and demos embed **2.1.337**. The later published darwin-arm64 archives through **2.1.346** contain no JavaScript source in the CLI entry point. NodeMobile cannot load the Bun bytecode. The macOS development host defaults to the same adapted harness as iOS.
+The default NodeMobile SDK and LibraryDemo embed **2.1.337**. The later published darwin-arm64 archives through **2.1.346** contain no JavaScript source in the CLI entry point. NodeMobile cannot load the Bun bytecode. The macOS development host defaults to the same adapted harness as iOS.
 
 On an Apple silicon Mac, run these commands after bootstrap to test the [pinned native 2.1.346 executable](../Sources/ClaudeKitHarness/Resources/Runtime/macos-pin.json).
 
