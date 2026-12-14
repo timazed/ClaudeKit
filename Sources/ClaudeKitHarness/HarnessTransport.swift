@@ -10,8 +10,6 @@ final class RawHarnessTransport: @unchecked Sendable {
     private var continuation: AsyncThrowingStream<JSONValue, Error>.Continuation?
     #if os(macOS)
     private var process: Process?
-    #endif
-    #if os(macOS)
     private static let executable: Result<URL, Error> = Result {
         guard let assets = MacRuntime.assets else { throw HarnessAssets.missing }
         let pin = try HarnessAssets.load(assets)
@@ -22,6 +20,7 @@ final class RawHarnessTransport: @unchecked Sendable {
     #endif
 
     func start(nodeExecutable: URL?) throws -> AsyncThrowingStream<JSONValue, Error> {
+        #if os(macOS)
         guard let root = Bundle.module.url(forResource: "Runtime", withExtension: nil),
               FileManager.default.fileExists(atPath: root.appendingPathComponent("vendor/harness-pin.json").path) else {
             throw AgentRuntimeError(code: "runtime_assets_missing", message: "Run Scripts/bootstrap-library.sh before building the app.")
@@ -29,7 +28,6 @@ final class RawHarnessTransport: @unchecked Sendable {
         let bootstrap = root.appendingPathComponent("host.cjs")
         let events = AsyncThrowingStream<JSONValue, Error>(bufferingPolicy: .bufferingOldest(512)) { continuation = $0 }
         let args = ["--jitless", "--no-short-builtin-calls", "--regexp-interpret-all", "--stack-size=864", bootstrap.path]
-        #if os(macOS)
         guard let nodeExecutable else { throw AgentRuntimeError(code: "node_path_required", message: "Supply a local Node executable for the macOS development host.") }
         let child = Process(); child.executableURL = nodeExecutable; child.arguments = args
         var env = ProcessInfo.processInfo.environment
@@ -38,11 +36,11 @@ final class RawHarnessTransport: @unchecked Sendable {
         child.standardInput = input; child.standardOutput = output; child.standardError = FileHandle.nullDevice
         child.terminationHandler = { [weak self] _ in self?.continuation?.finish(throwing: AgentRuntimeError(code: "host_stopped", message: "The local harness host stopped.")) }
         try child.run(); process = child
+        DispatchQueue(label: "ClaudeKit.reader", qos: .userInitiated).async { [self] in read() }
+        return events
         #else
         throw AgentRuntimeError(code: "unsupported_platform", message: "Bootstrap the iOS runtime before building this target.")
         #endif
-        DispatchQueue(label: "ClaudeKit.reader", qos: .userInitiated).async { [self] in read() }
-        return events
     }
     func write(_ value: JSONValue) async throws {
         let data = try JSONEncoder().encode(value)

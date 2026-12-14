@@ -93,8 +93,9 @@ jobs:
           RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
         run: |
           version=$(python3 -c 'import json; print(json.load(open("HarnessDemo/ThirdParty/claude-code.json"))["version"])')
-          branch="chore/update-official-harness"
-          if gh pr list --state open --head "$branch" --json number --jq 'length' | grep -qv '^0$'; then
+          digest=$(sha256sum HarnessDemo/ThirdParty/claude-code.json | cut -c1-10)
+          branch="chore/update-harness-$digest"
+          if gh pr list --state all --head "$branch" --json number --jq 'length' | grep -qv '^0$'; then
             echo "An update PR already exists for $version."
             exit 0
           fi

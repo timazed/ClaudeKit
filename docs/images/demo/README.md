@@ -12,7 +12,7 @@ Captured on 24 October 2026 from the actual LibraryDemo app on an iPhone 17 Pro 
 | [06-reply-formats.png](06-reply-formats.png) | Text, JSON, JSON Lines, and XML selection |
 | [07-structured-result.png](07-structured-result.png) | Actual schema-validated JSON itinerary returned through the typed-output API |
 
-Screens 2–7 use `--fixture --gallery`: the real pinned official harness runs in embedded NodeMobile, while a deterministic loopback endpoint supplies realistic sample responses. The native write and read tools operate on the demo’s real note file; its contents are checked before the fixture returns a completed reply. The JSON itinerary travels through the harness’s structured-output tool and the SDK’s schema validator. No live account, hosted search, or personal information is shown.
+Screens 2–7 were captured with `--fixture --gallery` on the earlier runtime. The current demo runs the pinned executable through iSH with a deterministic loopback endpoint for sample responses. The native write and read tools operate on the demo’s real note file; its contents are checked before the fixture returns a completed reply. The JSON itinerary travels through the harness’s structured-output tool and the SDK’s schema validator. No live account, hosted search, or personal information is shown.
 
 The gallery launch argument selects readable sample prompts and conversation titles. Existing proof-oriented fixture scenarios retain their unique verification markers. Account/model controls, reply settings, and recovery remain available in disclosure sections. Structured results are displayed only after output commit and cleared on conversation changes.
 

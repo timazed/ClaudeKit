@@ -6,21 +6,11 @@
 
 On 15 December 2026, [Linux Lab](../Prototypes/StandaloneLinux/README.md) passed three checks on iPhone Duo. The CLI reported 2.1.346 and its SHA-256 matched Anthropic’s Linux ARM64 musl release. ClaudeKit’s Swift driver completed a local fixture turn with one Swift tool call, a text event and a matching final response. In a separate launch the driver obtained an official HTTPS authorization URL with an S256 PKCE challenge. The verifier checked each app process ID. The Mac only built, installed, launched and collected reports. Completed login, live inference and account persistence remain unverified.
 
-## Historical checks for Claude Code 2.1.337 and 2.1.346
+LibraryDemo passed all seven UI tests on an arm64 iPhone 17e simulator with the default SDK. These covered approval and denial, the demo gallery, two conversations and process restart, sign-in browser cancellation, request modes and structured recovery.
 
-On 14 December 2026, all 34 Swift tests passed on macOS with each harness using local fixtures. Both the adapted 2.1.337 harness and the [optional native 2.1.346 process](harness-updates.md#native-macos-development) completed the A → B → A session test with two approved tools per new conversation and no repeated calls on resume. Five JavaScript tests and eight updater tests passed.
+The macOS SDK passed the Swift suite with fixture tests enabled. The native worker check completed A → B → A with four approved tool calls and no repeated calls on resume. Five JavaScript tests and nine updater tests passed.
 
-The embedded 2.1.337 harness passed all seven LibraryDemo UI tests on an iPhone 17e simulator. The unsigned iPhone build succeeded. The sign-in check covered the browser and cancellation. Completed account login and live inference remain unverified for this pin.
-
-### Earlier iPhone test
-
-On 15 December 2026, the adapted 2.1.337 harness ran on a physical iPhone Duo in the same process as LibraryDemo. NodeMobile 18.19.1 ran with JIT disabled. The local Messages API fixture supplied responses for two conversations with four Swift tool calls. A fresh app process resumed the original thread with zero repeated tool calls. The Mac handled building, installation, launch and report collection only. The app contained the harness, fixture and tools.
-
-## Claude Code 2.1.330
-
-On 23 November 2026, the bootstrapped SDK passed 34 Swift tests with harness fixtures enabled on macOS using Node 24.14.0. The four JavaScript tests, eight updater tests, and desktop A → B → A worker session check passed. The sign-in smoke test verified the official PKCE URL and loopback callback.
-
-On an iPhone 17e simulator running iOS 26.5, the embedded NodeMobile 18.19.1 host completed two conversations with four native tool calls, then resumed the first conversation after an app restart with zero repeated calls. All seven LibraryDemo UI cases passed together. An earlier run timed out during harness startup in the typed-output case. That case passed three consecutive targeted runs and the final full run. The separate AssistantRuntimeDemoApp project also passed its fixture tool loop and restart check on the same simulator. The unsigned iPhone device build succeeded. Physical hardware, completed account login, and live inference remain unverified for this pin.
+[Earlier verification reports](https://github.com/timazed/ClaudeKit/blob/d5bd1ab12c750c3a09dd9fdaaf27869ebf32d4b1/docs/verification.md) cover the previous runtime.
 
 ## Standalone iPhone verification
 
