@@ -2,7 +2,9 @@
 
 [Documentation index](index.md)
 
-ClaudeKit integrates an official model/tool loop with native application capabilities. It does not implement a second Swift inference loop.
+ClaudeKit’s Swift driver connects native app tools to the official Claude Code agent loop. A [single pin](../HarnessDemo/ThirdParty/claude-code.json) selects the release and SHA-256 digest for each executable.
+
+On an iPhone, the harness runs inside the app process. The phone sends live requests directly to Claude. The optional [remote job service](remote-execution.md) has a separate API and deployment.
 
 ```mermaid
 flowchart LR
@@ -10,9 +12,9 @@ flowchart LR
     Runtime --> Store[App projection store]
     Runtime --> Recovery[Recovery receipts]
     Runtime --> Driver[Official harness adapter]
-    Driver --> Worker[Node Worker per execution]
-    Worker --> Claude[Claude service]
-    Worker --> Transcript[Official transcripts and login]
+    Driver <--> CLI[Claude Code session]
+    CLI <--> Claude[Claude service]
+    CLI --> Transcript[Official transcripts and login]
     Driver --> Approval[Native approval presenter]
     Approval --> Tools[Swift tool executors]
     Tools --> Driver
@@ -28,9 +30,9 @@ Imports do not launch the host. Constructing the default configuration creates i
 
 The harness owns account authentication, provider requests, tool iteration and model conversation state. Swift owns app-facing threads/messages, tool schemas/executors, approval presentation, policy enforcement and output validation/storage.
 
-On iOS one embedded Node host serves independent logical channels. Each execution uses a Worker isolate. Filesystem shims resolve relative operations against that worker's logical workspace; this is path routing, not a security sandbox. macOS development uses a process transport with an explicit Node executable.
+On iOS the app links `CKIsh`. The interpreter hosts a Linux ARM64 environment in the app process. Each open session has a guest process, protocol pipes and its own lifecycle. The interpreter starts one Claude Code session at a time to avoid failures during concurrent initialization. The startup queue advances on the first control response, cancellation, failure or a 30-second timeout. Initialized sessions can run turns and wait for approvals concurrently. Sessions belonging to the same profile share a workspace, configuration and cache. The host app PID identifies the iOS process. The guest PID identifies a session inside the interpreter.
 
-The pinned native distribution is unpacked and its JavaScript modules are converted for Node. iOS uses a version-specific Node compatibility patch. See [harness updates](harness-updates.md). Host shims bridge unsupported platform functions and native tool control. Version updates should be qualified with the fixture/provenance tests rather than changing the CLI in place.
+On Apple silicon Macs a Node process hosts the protocol adapter and starts the native macOS Claude Code binary. On both platforms the SDK assembles packaged executable parts and checks their SHA-256 against the [release pin](harness-updates.md). iOS fixture mode starts a temporary Swift Messages endpoint on loopback. Claude Code handles model orchestration and tool requests even when a fixture supplies the model replies.
 
 ## Execution and commit
 

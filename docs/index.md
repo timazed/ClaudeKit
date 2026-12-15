@@ -2,7 +2,9 @@
 
 [ClaudeKit README](../README.md)
 
-ClaudeKit embeds the official Claude Code harness and exposes a Swift application API. These guides describe the current development alpha. They document implemented behavior rather than assuming every CodexKit API has a Claude equivalent.
+ClaudeKit exposes Claude Code through a Swift API. The checkout uses [one Claude Code release](../HarnessDemo/ThirdParty/claude-code.json) across iOS and macOS. On iPhone the unmodified Linux ARM64 executable runs inside the app through iSH. On Apple silicon Macs the SDK starts the native macOS executable.
+
+See the [release notes](release-notes.md) and [SwiftPM installation instructions](sdk-integration.md#install-a-version-with-swiftpm). For unpublished changes, [develop from a checkout](sdk-integration.md#develop-from-a-checkout).
 
 ## Start building
 
@@ -27,7 +29,7 @@ ClaudeKit embeds the official Claude Code harness and exposes a Swift applicatio
 | [Remote execution](remote-execution.md) | Prepared submissions, parent jobs, polling, cancellation and completion notifications |
 | [Apple integrations](apple-integrations.md) | SwiftUI observation, finite background time, imports, App Intents |
 | [Troubleshooting](troubleshooting.md) | Errors, storage failures, missing dependencies and diagnostic boundaries |
-| [Architecture](runtime-architecture.md) | Ownership of the model loop, worker sessions and persistence boundaries |
+| [Architecture](runtime-architecture.md) | Ownership of the model loop, harness sessions and persistence boundaries |
 | [Migration](migration.md) | Legacy API products, old lane stores and database formats |
 | [SwiftPM releases](swiftpm-releases.md) | Prepare, test, and publish an installable SDK version |
 | [Verification](verification.md) | Reproducible checks and what fixture tests establish |

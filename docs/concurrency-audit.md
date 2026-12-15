@@ -43,7 +43,7 @@ CodexKit itself requires tool-free durable structured recovery. That restriction
 - **Memory:** selected-context budgets are caller-configured. Embeddings are cached by explicit provider/model identity and record content, with edit/delete/account invalidation and retrieval diagnostics. Cached vectors are process-local and are rebuilt after restart.
 - **Remote service:** independent jobs run concurrently (configurable default four). Outstanding/retained job limits and execution timeout are deployment settings; zero removes each limit. Persisted push retry state survives restart. Preparation freezes local history/instructions/memory, and `parentJobID` continues a completed remote session by forking it.
 - **Tool schemas:** tool arguments and structured outputs share the same JSON Schema assertion validator.
-- **Embedded workspaces:** each worker resolves relative filesystem operations against its own logical working directory. Four-worker tests cover concurrent writes, ESM filesystem APIs, local chdir and relative symlinks. This is path routing, not a filesystem sandbox.
+- **Embedded workspaces** — iOS session drivers open separate processes in a shared iSH kernel. Sessions for the same profile use the same workspace. Keep account-specific storage paths distinct and coordinate file access in your Swift tools.
 
 ## Provider and deployment differences
 

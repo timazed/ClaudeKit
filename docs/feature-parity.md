@@ -4,9 +4,9 @@
 
 Baseline: local CodexKit `be2e9842f19d63add93bb3f0dab8690c9ae0631a` (2.0 development line), 19 October 2026. This compares capabilities, not source compatibility.
 
-The user authorized verification on 19 October. Current build/test results are recorded in [verification results](verification-pending.md). Image generation is excluded. This is capability alignment, not an assertion that two different harnesses have identical protocols or production qualification.
+See [verification](verification.md) for the platforms and versions covered by each test. Image generation is outside this comparison.
 
-Claude Code 2.1.330 provides the inference and tool loop through the [Node adaptation](harness-updates.md). Swift adds app integration and policy enforcement.
+The development SDK uses the [same Claude Code release](harness-updates.md) on both platforms.
 
 | Area | Implemented API | Qualification / differences |
 | --- | --- | --- |
@@ -21,7 +21,7 @@ Claude Code 2.1.330 provides the inference and tool loop through the [Node adapt
 | Persistence | File/in-memory, indexed `ClaudeKitSQLite`, indexed `ClaudeKitRealm`, queries, lazy activation, redaction, thread context, import/export/migration | SQLite/Realm store threads/messages as rows with transactional updates, lazy history activation, redaction and thread context. File storage retains its bounded snapshot format |
 | Models and telemetry | Model discovery, per-thread thinking budget, input/output/cache tokens, upstream cost estimate, usage receipts, rate-limit snapshots | No invented quota values. Cost estimate is not a subscription invoice; fields are optional when upstream omits them |
 | Active-turn steering | `steer(_:executionID:)` using official priority input and replay acknowledgements | Steering is accepted until typed final output begins; queued acceptance is not an immediate consumption guarantee. Upstream ordering still needs integration tests |
-| Concurrent conversations | Concurrent `AgentRuntime`; one embedded Node host with independent session channels | Independent worker workspaces, one active operation per conversation, no lane cap/assignment; serialized projection writes. Device memory/performance not qualified |
+| Concurrent conversations | Independent execution sessions with one active operation per conversation | The iOS interpreter shares a kernel and filesystem. Projection writes are serialized. Qualify memory use and performance on the target device. |
 | Durable recovery | Freeze tool-free ephemeral JSON, exclusive lease, account binding, attempt authorization/budget, cooldown, cancellation, receipts, retry policy, receipt decoding/migration, acknowledgement/expiry cleanup | A crash after sending may consume an attempt without a receipt. Recovery is replacement generation, not exactly-once inference. Tool side effects are excluded |
 | Remote execution | `AgentRemoteClient` and `RemoteServer` durable queue, idempotent submission, cancellation, polling, completed receipts, prepared context, remote parent-job continuation | Separate server setup and server-owned Claude login required; tool-free, single account per deployment. Scheduler and HTTP receipt/restart tests pass; no remote deployment |
 | Completion notification | Optional APNs silent/alert notification of remote job ID | App APNs configuration required; durable at-least-once retries with backoff; receipt polling remains authoritative |

@@ -19,13 +19,13 @@ const maximumRetained = limit('CLAUDEKIT_REMOTE_MAX_RETAINED', 0);
 const timeoutMs = limit('CLAUDEKIT_REMOTE_TIMEOUT_MS', 300000);
 const here = path.dirname(fileURLToPath(import.meta.url));
 const root = path.resolve(process.env.CLAUDEKIT_REMOTE_DIRECTORY || path.join(here, 'data'));
-const vendor = path.join(here, '../Sources/ClaudeKitHarness/Resources/Runtime/vendor/claude-code');
+const vendor = path.join(here, '../Sources/ClaudeKitHarness/Resources/Runtime/vendor');
 const config = process.env.CLAUDEKIT_ACCOUNT_DIRECTORY;
 const token = process.env.CLAUDEKIT_REMOTE_TOKEN;
 if (!token || token.length < 32 || !config) throw new Error('Configure a strong remote token and the server-owned Claude account directory');
 const pin = JSON.parse(await fs.readFile(path.join(vendor, 'harness-pin.json'), 'utf8'));
-const cli = path.resolve(process.env.CLAUDEKIT_CLI || path.join(vendor, pin.binary_sha256 ? 'compiled/root/cli' : 'cli.js'));
-if (crypto.createHash('sha256').update(await fs.readFile(cli)).digest('hex') !== pin.cli_sha256) throw new Error('Harness checksum mismatch');
+const cli = path.resolve(process.env.CLAUDEKIT_CLI || path.join(here, '../Prototypes/LatestHarness/Artifacts/macos/claude'));
+if (crypto.createHash('sha256').update(await fs.readFile(cli)).digest('hex') !== pin.platforms['darwin-arm64']) throw new Error('Harness checksum mismatch');
 await fs.mkdir(root, { recursive: true, mode: 0o700 });
 await fs.mkdir(path.join(root, 'workspace'), { recursive: true, mode: 0o700 });
 const jobs = new Map(); const active = new Map();
@@ -104,7 +104,7 @@ const scheduler = createScheduler({ jobs, save, run, notify: notifyCompletion, m
 server.on('close', () => scheduler.stop());
 async function run(job) {
   const request = job.submission.request;
-  const args = [cli, '-p', '--input-format', 'stream-json', '--output-format', 'stream-json', '--verbose', '--tools', '', '--strict-mcp-config', '--mcp-config', '{"mcpServers":{}}', '--setting-sources', '', '--model', job.submission.model];
+  const args = ['-p', '--input-format', 'stream-json', '--output-format', 'stream-json', '--verbose', '--tools', '', '--strict-mcp-config', '--mcp-config', '{"mcpServers":{}}', '--setting-sources', '', '--model', job.submission.model];
   if (request.executionMode === 'ephemeral') args.push('--no-session-persistence');
   else if (job.submission.parentJobID) args.push('--resume', jobs.get(String(job.submission.parentJobID).toLowerCase()).sessionID, '--fork-session');
   else args.push('--session-id', job.id);
@@ -112,8 +112,7 @@ async function run(job) {
   if (request.formatInstructions) args.push('--append-system-prompt', String(request.formatInstructions));
   const env = { ...process.env, CLAUDE_CONFIG_DIR: path.resolve(config), DISABLE_AUTOUPDATER: '1', CLAUDE_CODE_DISABLE_NONESSENTIAL_TRAFFIC: '1' };
   for (const key of ['ANTHROPIC_API_KEY','ANTHROPIC_AUTH_TOKEN','CLAUDE_CODE_OAUTH_TOKEN','ANTHROPIC_BASE_URL','CLAUDE_CODE_USE_BEDROCK','CLAUDE_CODE_USE_VERTEX','CLAUDE_CODE_USE_FOUNDRY','CLAUDEKIT_REMOTE_TOKEN']) delete env[key];
-  if (pin.binary_sha256) args.unshift('--require', path.join(vendor, 'bun.cjs'));
-  const child = spawn(process.execPath, args, { cwd: path.join(root, 'workspace'), env, stdio: ['pipe','pipe','ignore'] }); active.set(job.id, child);
+  const child = spawn(cli, args, { cwd: path.join(root, 'workspace'), env, stdio: ['pipe','pipe','ignore'] }); active.set(job.id, child);
   const text = request.text + (request.context == null ? '' : '\n\nHost app context:\n' + JSON.stringify(request.context));
   child.stdin.on('error', () => {});
   child.stdin.end(JSON.stringify({ type: 'user', message: { role: 'user', content: text }, parent_tool_use_id: null, session_id: '' }) + '\n');

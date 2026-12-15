@@ -18,7 +18,7 @@ For recoverable JSON, persist the recovery ID before generating, cancel when all
 
 `AgentImportedContent.textFile(at:maximumBytes:)` reads bounded UTF-8 text. `Request(imported:prompt:executionMode:)` turns it into a request. Acquire/release security-scoped access when reading a document-picker URL. Binary document parsing belongs to the app's importer.
 
-A share extension should write bounded content into an App Group inbox and route the user to the host app. Do not start a second embedded Node runtime in a short-lived extension. App Group entitlements, activation rules and inbox ownership are host configuration.
+A share extension should write bounded content into an App Group inbox and route the user to the host app. Keep the embedded harness in the host app so it can manage session lifetime. App Group entitlements, activation rules and inbox ownership are host configuration.
 
 ## App Intents and Shortcuts
 

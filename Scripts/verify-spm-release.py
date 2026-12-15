@@ -61,9 +61,14 @@ def verify(work, repository, version, device):
     app = derived / "Build/Products/Debug-iphonesimulator" / (scheme + ".app")
     output("xcrun", "simctl", "install", device, str(app))
     documents = Path(output("xcrun", "simctl", "get_app_container", device, bundle, "data")) / "Documents"
+    expected = json.loads((root / "HarnessDemo/ThirdParty/claude-code.json").read_text())
+    previous_pid = previous_thread = None
     for flag, proof, calls in [("--verify", "library-proof.json", 4), ("--verify-resume", "library-resume.json", 0)]:
         started = time.time_ns()
-        output("xcrun", "simctl", "launch", "--terminate-running-process", device, bundle, "--fixture", flag)
+        launch = output("xcrun", "simctl", "launch", "--terminate-running-process", device, bundle, "--fixture", flag)
+        pid = int(launch.rsplit(":", 1)[1].strip())
+        if pid == previous_pid:
+            raise RuntimeError("The consumer did not restart")
         for _ in range(120):
             failure = documents / "library-failure.json"
             if failure.exists() and failure.stat().st_mtime_ns >= started:
@@ -73,7 +78,15 @@ def verify(work, repository, version, device):
                 data = json.loads(result.read_text())
                 if not (data["passed"] and data["fixture"] and data["nativeToolCalls"] == calls):
                     raise RuntimeError("Unexpected demo verification result")
-                print(f'{version}: {data["sequence"]}, {calls} native tool calls', flush=True)
+                runtime = data["runtime"]
+                if (runtime["platform"] != "ios" or runtime["pid"] != pid or
+                        runtime["harnessVersion"] != expected["version"] or
+                        runtime["harnessSHA256"] != expected["platforms"]["linux-arm64-musl"]):
+                    raise RuntimeError("Consumer did not run the pinned iOS executable in its own process")
+                if not data["threadID"] or (previous_thread and data["threadID"] != previous_thread):
+                    raise RuntimeError("Consumer did not restore the original thread")
+                previous_pid, previous_thread = pid, data["threadID"]
+                print(f'{version} / Claude Code {expected["version"]} / PID {pid}: {data["sequence"]}, {calls} native tool calls', flush=True)
                 break
             time.sleep(1)
         else:

@@ -1,34 +1,42 @@
 # Official harness updates
 
-The [scheduled workflow](../.github/workflows/harness-update.yml) checks the official `@anthropic-ai/claude-code` npm `latest` tag daily at 21:23 UTC, and can be run manually from GitHub Actions. It becomes active once committed to the default branch. Enable Actions and “Allow GitHub Actions to create and approve pull requests” in the repository settings for automated draft PR creation. No external credentials or model API keys are required.
+[Documentation index](index.md)
 
-The version, download URL and SHA-256 checksums live in [claude-code.json](../HarnessDemo/ThirdParty/claude-code.json). Both bootstrap entry points use this manifest. Bootstrap bundles the verified pin with each runtime so startup checks and version evidence follow the selected release. Downloads are verified before replacing the demo and SDK copies, preventing stale cached files from surviving an update.
+The [release pin](../HarnessDemo/ThirdParty/claude-code.json) selects one Claude Code version and a SHA-256 digest for each platform. The checkout uses Anthropic’s unmodified executables. The SDK and LibraryDemo share that pin. Updating it does not publish a [SwiftPM release](swiftpm-releases.md).
 
-The current pin uses the official ARM64 native archive. Bootstrap checks its npm SHA-512 integrity, package identity and executable SHA-256. It extracts the Bun graph without executing the desktop binary, converts JavaScript modules to CommonJS with pinned esbuild, and bundles the resulting graph with the Bun adapter, ws, core-js and upstream notices. Startup checks the compiled entry’s SHA-256. iOS uses a narrowly scoped exception to the upstream Node 22 version guard on NodeMobile 18.19.1. The build also translates the logout path’s Unicode emoji expression for Node 18 using pinned regexpu-core. macOS and CI use Node 24.14.0.
+| Platform | Executable | How it runs |
+| --- | --- | --- |
+| iPhone and arm64 iOS simulator | `linux-arm64-musl` | iSH interprets the Linux executable inside the iOS app process |
+| Apple silicon Mac | `darwin-arm64` | A local Node adapter launches the native executable |
 
-## Scheduled release checks
+## Prepare a checkout
 
-1. Reads official registry metadata without executing package install scripts.
-2. Reports **blocked** in the run summary if the release no longer exposes `cli.js`. The check succeeds, leaves the pin unchanged, and skips qualification and PR creation. Each new native release needs a reviewed extraction and compatibility patch before updating the pin.
-3. Verifies the candidate archive against npm's SHA-512 integrity, checks package identity and required files, and records archive/CLI SHA-256 checksums.
-4. Runs Swift tests with the official-harness fixtures enabled, JavaScript tests, worker/session-resume checks, and unsigned iOS device and arm64 simulator builds. The desktop fixtures use the Node version in `.nvmrc`.
-5. Opens one draft PR per version only after those checks pass. A failed qualification never changes the default branch. Existing open or closed PRs for the same version are not recreated.
+Run `bash Scripts/bootstrap-library.sh` on an Apple silicon Mac with Xcode, Git and Python 3.9+ with pip and venv. Select the Node version in `.nvmrc` for desktop tests.
 
-Review the run summary for the pinned version, latest version, and any compatibility blocker. GitHub Actions has no dedicated blocked conclusion: a known incompatibility produces a successful check with a **blocked** summary, so it does not send daily failure emails. For a native release, review the module layout and version guard in the preparation script, then qualify the SDK and demo against the new pin. Unexpected errors, including registry/network failures, malformed metadata, checksum mismatches, and failed qualification, still fail visibly.
+1. The [installer](../Scripts/harness-update.py) verifies the executables against the pin. The [guest preparation script](../Scripts/EmbeddedLinux/prepare-guest.py) verifies an Alpine archive and selects the Linux loader, shell, certificates and supporting files.
+2. Bootstrap stages the executables in 64 MiB parts with a copy of the pin in each platform’s resources. The SDK reassembles each executable and checks its digest before use.
+3. The [interpreter build](../Scripts/EmbeddedLinux/build-ish.sh) checks out a fixed iSH revision, applies the repository’s filesystem changes and builds `Vendor/CKIsh.xcframework`. Its build tools use a Python virtual environment.
+4. Bootstrap generates the LibraryDemo Xcode project. Resolve the local Swift package after this step.
 
-Before merging, complete simulator UI acceptance and physical-device/live-account checks in [verification](verification.md). CI does not prove embedded runtime execution or real account refresh. Draft PRs are never automatically merged. The PR links its qualification run; subsequent PR workflows may require approval under GitHub's token-trigger rules.
+## Standalone iPhone development
 
-Use nvm to select the desktop host used by CI.
+Open `LibraryDemo/LibraryDemo.xcodeproj` and choose an arm64 iPhone or simulator. The default SDK transport runs the Linux executable locally. Each session has its own guest process and protocol pipes. Use `--fixture` to test with deterministic replies and Swift tools. Live requests go to Claude over the network.
+
+Run [standalone iPhone verification](verification.md#standalone-iphone-verification) to check the app process, release digest, native tools and conversation recovery.
+
+## Native macOS development
+
+Pass an absolute `nodeExecutable` in the [harness configuration](sdk-integration.md#harness-options). The SDK prepares the native executable from its macOS resources. To use an existing copy, set `CLAUDEKIT_NATIVE_CLI` to an absolute path with the same pinned SHA-256. The macOS process runs with the host user’s permissions.
+
+## Check an upstream release
+
+The [scheduled workflow](../.github/workflows/harness-update.yml) checks the official npm `latest` tag daily at 21:23 UTC and supports manual runs. To inspect a release locally, run the first command. Run the second only when you want to update the working copy.
 
 ```sh
-nvm install
-nvm use
 python3 Scripts/harness-update.py check
 python3 Scripts/harness-update.py check --write-candidate --report /tmp/harness-update.json
-bash Scripts/bootstrap-library.sh
-python3 -m unittest discover -s Tests/HarnessUpdates -v
 ```
 
-`check` exits 2 for an incompatible latest release and leaves the manifest unchanged. The workflow passes `--allow-blocked` to return success for this known condition while preserving the `blocked` report. Other errors still exit nonzero. `--write-candidate` updates only a structurally compatible candidate; it does not qualify it. Run the verification suite before accepting that change.
+For a newer release, the updater reads Anthropic’s release manifest and requires both binaries. A missing platform produces a `blocked` report and leaves the pin unchanged. The default exit code for this condition is 2. Scheduled checks use `--allow-blocked` to record the blocker and skip qualification. Invalid metadata, checksums and unexpected network errors fail the check.
 
-The [verification workflow](../.github/workflows/verify.yml) also runs qualification against the checked-in pin for pull requests and pushes to `main`. It does not query or adopt the latest release.
+After updating a candidate, rebuild the assets and run the [verification suite](verification.md#reproduce-local-checks). The workflow runs desktop fixture tests and iOS builds before proposing a draft PR. The [pull request workflow](../.github/workflows/verify.yml) tests the checked-in pin. Verify simulator and physical-device behavior separately, including sign-in, transcript recovery, account refresh and resource use.

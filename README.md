@@ -11,11 +11,15 @@ ClaudeKit runs the Claude Code agent loop inside your iOS app. The harness sends
 
 [Build your first SwiftUI assistant](docs/swiftui-assistant.md)
 
+## Claude Code 2.1.347
+
+The SDK and [LibraryDemo](LibraryDemo/README.md) use one [verified Claude Code release](HarnessDemo/ThirdParty/claude-code.json). On iPhone and Apple silicon simulators, an embedded iSH interpreter runs Anthropic’s unmodified Linux ARM64 executable. No Mac or relay is needed at runtime. On Apple silicon Macs, ClaudeKit runs the native macOS executable.
+
 ## Installation
 
-For a published ClaudeKit version, choose **File → Add Package Dependencies** in Xcode, enter `https://github.com/timazed/ClaudeKit.git`, and select the exact version **0.1.0-alpha.1**. Release tags include the prepared harness and the arm64 device and simulator slices of NodeMobile.
+[ClaudeKit 0.1.0-alpha.2 release notes](docs/release-notes.md) cover the upgrade and [SwiftPM installation](docs/sdk-integration.md#install-a-version-with-swiftpm). To try the candidate before publication, add the checkout as a local Swift package.
 
-To develop ClaudeKit or run the repository demos, clone the repository and prepare the local Swift package. Bootstrap requires Python 3, Node, npm, and Xcode. Use the Node version in `.nvmrc` for desktop development.
+Bootstrap requires Xcode, Python 3 with pip and venv, and Node (see `.nvmrc`).
 
 ```sh
 git clone https://github.com/timazed/ClaudeKit.git
@@ -71,4 +75,4 @@ See [capture details and reproduction](docs/images/demo/README.md) and [the demo
 
 The [documentation index](docs/index.md) covers integration and feature guides. See the [feature matrix](docs/feature-parity.md) for platform limits and [verification](docs/verification.md) for the scope of fixture and live-account evidence.
 
-ClaudeKit adapts Claude Code **2.1.330** for the embedded NodeMobile **18.19.1** host. Bootstrap verifies the official native archive, extracts its module graph, and converts it for Node. The iOS adaptation includes a version-specific Node compatibility change. [Harness updates](docs/harness-updates.md) · [Third-party provenance](HarnessDemo/ThirdParty/README.md)
+[Harness updates](docs/harness-updates.md) · [Third-party provenance](HarnessDemo/ThirdParty/README.md)

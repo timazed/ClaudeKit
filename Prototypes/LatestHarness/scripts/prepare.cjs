@@ -10,7 +10,7 @@ const runtime = path.resolve(__dirname, '../Runtime');
 const compiled = path.join(runtime, 'compiled');
 const manifest = JSON.parse(fs.readFileSync(path.join(extracted, 'manifest.json')));
 const pin = require('../../../HarnessDemo/ThirdParty/claude-code.json');
-const guardModule = 'root/chunk-jq3ec90n.js';
+const guardModule = 'root/chunk-cjk07f8k.js';
 const guard = 'if (!X || parseInt(X) < 22)';
 const hash = data => crypto.createHash('sha256').update(data).digest('hex');
 if (manifest.binary_sha256 !== pin.binary_sha256 || manifest.entry !== '/$bunfs/root/cli') {
@@ -37,7 +37,7 @@ for (const item of manifest.modules) {
     banner: 'const __prototypeModuleURL = require("node:url").pathToFileURL(__filename).href;',
     sourcefile: item.name,
   });
-  if (item.path === 'root/chunk-8bkqeb5d.js') {
+  if (item.path === 'root/chunk-nqete1ph.js') {
     // NodeMobile 18 lacks the Unicode sets flag used by the terminal-width module.
     const pattern = String.raw`^\p{RGI_Emoji}$`;
     const original = `new RegExp(${JSON.stringify(pattern)}, "v")`;

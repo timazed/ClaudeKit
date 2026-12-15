@@ -44,9 +44,11 @@ import ClaudeKitUI
         guard !prepared else { return }; prepared = true; busy = true
         signInCoordinator.onCancel = { [weak self] in self?.signInTask?.cancel() }
         do {
-            let store = FileRuntimeStateStore(url: documents.appendingPathComponent(fixture ? "fixture-state.json" : "account-state.json"))
-            let formats = ProcessInfo.processInfo.arguments.contains("--verify-formats")
-            let verifier = formats || ProcessInfo.processInfo.arguments.contains("--verify") || ProcessInfo.processInfo.arguments.contains("--verify-resume")
+            let arguments = ProcessInfo.processInfo.arguments
+            let formats = arguments.contains("--verify-formats")
+            let verifier = fixture && (formats || arguments.contains("--verify") || arguments.contains("--verify-resume"))
+            let profile = verifier ? "verification" : (fixture ? "fixture" : "account")
+            let store = FileRuntimeStateStore(url: documents.appendingPathComponent("\(profile)-state.json"))
             let presenter: any ApprovalPresenting = verifier ? AutomaticApprovalPresenter() : approvals
             let configuration = try AgentRuntime.Configuration(approvalPresenter: presenter, stateStore: store,
                 signInPresenter: signInCoordinator,
@@ -55,7 +57,7 @@ import ClaudeKitUI
             let runtime = try AgentRuntime(configuration: configuration)
             if verifier { verificationDriver = configuration.driver as? ClaudeCodeDriver }
             self.runtime = runtime
-            let note = NoteFile(url: documents.appendingPathComponent("demo-note.txt"))
+            let note = NoteFile(url: documents.appendingPathComponent(fixture ? "\(profile)-note.txt" : "demo-note.txt"))
             try await runtime.registerTool(.init(name: "write_note", description: "Write the demo's note with Swift.", inputSchema: .object([
                 "type": .string("object"), "properties": .object(["text": .object(["type": .string("string")])]), "required": .array([.string("text")]), "additionalProperties": .bool(false)
             ]), approvalPolicy: .requiresApproval), executor: .init { invocation, _ in

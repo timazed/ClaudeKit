@@ -1,21 +1,22 @@
 # Release ClaudeKit through SwiftPM
 
-ClaudeKit versions identify the Swift SDK. The Claude Code and NodeMobile versions are independent dependency pins. A release tag points at a packaging commit whose parent is the tested source revision. This commit adds the generated harness under the Swift package’s resources directory and includes the two iOS slices of NodeMobile at the binary target path. Packaging checks the upstream archive and both framework binaries against the bootstrap checksums.
+A ClaudeKit tag identifies a Swift SDK version. The [Claude Code pin](../HarnessDemo/ThirdParty/claude-code.json) identifies the executable version included in that SDK. See the [release notes](release-notes.md) for the candidate and [published tags](https://github.com/timazed/ClaudeKit/tags) for availability.
 
 ## Test a release candidate
 
-Run the **SwiftPM release** workflow on `main`, enter an unused version such as `0.1.0-alpha.1`, and leave **Publish** unchecked. The workflow prepares the harness from the pinned upstream inputs in a fresh clone. A separate Xcode project resolves the exact tag from that clone, builds the app, and runs a fixture conversation and process-restart check on an iPhone simulator.
+Run the **SwiftPM release** workflow on `main`, choose an unused version and leave **Publish** unchecked. The workflow prepares a fresh clone. A packaging commit adds the iSH XCFramework, the guest filesystem and the verified executable parts for iOS and macOS. A separate consumer project resolves the exact tag and runs a fixture conversation and process-restart check on an iPhone simulator.
 
-To reproduce on a Mac with Xcode, an iOS simulator, Python 3 and the Node version in `.nvmrc`, run these commands from a committed checkout. Choose a new directory for the candidate.
+To reproduce locally, start from a committed checkout on an Apple silicon Mac with Xcode, an arm64 iOS simulator, Git, Python 3.9+ with pip and venv, and the Node version in `.nvmrc`. The version below is an example local tag.
 
 ```sh
 candidate="$(mktemp -d)/ClaudeKit"
-bash Scripts/prepare-spm-release.sh 0.1.0-alpha.1 "$candidate"
-python3 Scripts/verify-spm-release.py "file://$candidate" 0.1.0-alpha.1
+version=0.1.0-alpha.2
+bash Scripts/prepare-spm-release.sh "$version" "$candidate"
+python3 Scripts/verify-spm-release.py "file://$candidate" "$version"
 ```
 
 ## Publish
 
-The tag distributes the adapted Claude Code modules to everyone with read access to the repository. Anthropic’s published conditions require running its binary as published unless a separate agreement applies. Confirm your agreement covers the adapted runtime before distributing it. [Product conditions](https://code.claude.com/docs/en/legal-and-compliance)
+The tag distributes the packaged runtime to everyone with read access. Review [Anthropic’s product conditions](https://code.claude.com/docs/en/legal-and-compliance), applicable agreements and the [third-party dependencies](../HarnessDemo/ThirdParty/README.md) before distributing the CLI, interpreter and guest files.
 
-When ready to distribute, run the workflow on `main` with **Publish** checked. It pushes the exact tag that passed the consumer test. Existing versions cannot be overwritten by the workflow. Consumers can then select that version in Xcode or specify it in `Package.swift`. [Install the package](sdk-integration.md#install-a-version-with-swiftpm)
+When ready, run the workflow on `main` with **Publish** checked. It pushes the exact tag that passed the consumer test. Existing versions cannot be overwritten by the workflow. Consumers can then select that version in Xcode or specify it in `Package.swift`. [Install the package](sdk-integration.md#install-a-version-with-swiftpm)

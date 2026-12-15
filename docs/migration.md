@@ -6,7 +6,11 @@ ClaudeKit is a development alpha. Prefer the current account/harness products fo
 
 ## Current API
 
-This library is unreleased. The earlier Messages API products and compatibility wrappers have been removed. Use `ClaudeKit` and optional `ClaudeKitUI`, following [SDK integration](sdk-integration.md).
+The first SwiftPM alpha predates the current iSH runtime. The earlier Messages API products and compatibility wrappers have been removed. Use `ClaudeKit` and optional `ClaudeKitUI`, following [SDK integration](sdk-integration.md).
+
+## Moving to the embedded Linux runtime
+
+Rebuild the local package with `bash Scripts/bootstrap-library.sh` before resolving it in Xcode. On iOS the driver uses your configured storage path to select a profile in the guest filesystem. Keep the path stable. Back up application data before upgrading and verify sign-in and transcript resumption with a test account. The new location does not automatically import the previous host’s credentials or transcripts.
 
 ## Explicit drivers
 

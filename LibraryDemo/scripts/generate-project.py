@@ -20,8 +20,6 @@ for file in sorted((root / 'Sources').glob('*.swift')):
     item = add(file.name, 'PBXFileReference', lastKnownFileType='sourcecode.swift', path=f'Sources/{file.name}', sourceTree='<group>')
     source_files.append(item)
     sources.append(add(file.name+' build', 'PBXBuildFile', fileRef=item))
-runtime = add('Runtime', 'PBXFileReference', lastKnownFileType='folder', path='Runtime', sourceTree='<group>')
-framework = add('NodeMobile', 'PBXFileReference', lastKnownFileType='wrapper.xcframework', path='Vendor/NodeMobile.xcframework', sourceTree='<group>')
 product = add('product', 'PBXFileReference', explicitFileType='wrapper.application', path='LibraryDemo.app', sourceTree='BUILT_PRODUCTS_DIR', includeInIndex=0)
 test_file = add('ui test source', 'PBXFileReference', lastKnownFileType='sourcecode.swift', path='Tests/LibraryDemoUITests.swift', sourceTree='<group>')
 test_product = add('ui test product', 'PBXFileReference', explicitFileType='wrapper.cfbundle', path='LibraryDemoUITests.xctest', sourceTree='BUILT_PRODUCTS_DIR', includeInIndex=0)

@@ -93,18 +93,20 @@ jobs:
           RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
         run: |
           version=$(python3 -c 'import json; print(json.load(open("HarnessDemo/ThirdParty/claude-code.json"))["version"])')
-          branch="codex/harness-$version"
+          digest=$(sha256sum HarnessDemo/ThirdParty/claude-code.json | cut -c1-10)
+          branch="chore/update-harness-$digest"
           if gh pr list --state all --head "$branch" --json number --jq 'length' | grep -qv '^0$'; then
             echo "An update PR already exists for $version."
             exit 0
           fi
           git switch -c "$branch"
-          git add HarnessDemo/ThirdParty/claude-code.json
+          sed -i -E "s/^## Claude Code [0-9.]+$/## Claude Code $version/" README.md
+          git add README.md HarnessDemo/ThirdParty/claude-code.json
           git diff --cached --quiet && exit 0
           git -c user.name='github-actions[bot]' -c user.email='41898282+github-actions[bot]@users.noreply.github.com' commit -m "Update official harness to $version"
           git push origin "$branch"
           cat > /tmp/harness-pr.md <<EOF_BODY
-          Updates the pinned official Claude Code harness and its verified archive/CLI checksums.
+          Updates the pinned official Claude Code harness and its verified platform checksums.
 
           Automated qualification passed: Swift tests with harness fixtures, JavaScript tests, worker/session resume checks, and unsigned iOS device and arm64 simulator builds.
 
