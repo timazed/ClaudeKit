@@ -11,7 +11,7 @@ ClaudeKit runs the Claude Code agent loop inside your iOS app. The harness sends
 
 [Build your first SwiftUI assistant](docs/swiftui-assistant.md)
 
-## Claude Code 2.1.347
+## Claude Code 2.1.353
 
 The SDK and [LibraryDemo](LibraryDemo/README.md) use one [verified Claude Code release](HarnessDemo/ThirdParty/claude-code.json). On iPhone and Apple silicon simulators, an embedded iSH interpreter runs Anthropic’s unmodified Linux ARM64 executable. No Mac or relay is needed at runtime. On Apple silicon Macs, ClaudeKit runs the native macOS executable.
 
