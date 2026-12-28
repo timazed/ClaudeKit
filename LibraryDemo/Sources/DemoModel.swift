@@ -184,7 +184,7 @@ import ClaudeKitUI
         guard let runtime else { return }; busy = true; status = "Verifying request modes…"
         do {
             let thread = try await runtime.createThread(title: "Request mode verification")
-            let png = Data(base64Encoded: "iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAwMCAO+jRZkAAAAASUVORK5CYII=")!
+            let png = Data(base64Encoded: "iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAwMCAO+ip1sAAAAASUVORK5CYII=")!
             let imageReply = try await runtime.send(.init(text: "IMAGE_PROOF", images: [.init(mediaType: "image/png", data: png)], executionMode: .ephemeral), in: thread.id)
             guard imageReply == "IMAGE_OK", await runtime.messages(for: thread.id).isEmpty else { throw VerificationError.failed }
             let schema: JSONValue = .object(["type": .string("object"), "properties": .object(["answer": .object(["type": .string("string")])]), "required": .array([.string("answer")]), "additionalProperties": .bool(false)])

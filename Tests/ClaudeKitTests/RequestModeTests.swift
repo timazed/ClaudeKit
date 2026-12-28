@@ -47,7 +47,7 @@ final class RequestModeTests: XCTestCase {
         let driver = try ClaudeCodeDriver(configuration: .init(authentication: .fixture, storageDirectory: root, nodeExecutable: URL(fileURLWithPath: node)))
         let runtime = try AgentRuntime(configuration: .init(driver: driver, approvalPresenter: AutomaticApprovalPresenter(), stateStore: InMemoryRuntimeStateStore()))
         try await runtime.restore(); let thread = try await runtime.createThread()
-        let png = Data(base64Encoded: "iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAwMCAO+jRZkAAAAASUVORK5CYII=")!
+        let png = Data(base64Encoded: "iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAwMCAO+ip1sAAAAASUVORK5CYII=")!
         let text = try await runtime.send(.init(text: "IMAGE_PROOF", images: [.init(mediaType: "image/png", data: png)], executionMode: .ephemeral), in: thread.id)
         XCTAssertEqual(text, "IMAGE_OK")
         let messages = await runtime.messages(for: thread.id)
