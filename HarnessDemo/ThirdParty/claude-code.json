@@ -1,7 +1,7 @@
 {
-  "version": "2.1.347",
+  "version": "2.1.358",
   "platforms": {
-    "darwin-arm64": "5dc9dac5dede526b8c9fc7b8cceebc3c8b731f0bf705ba59b569897412894e57",
-    "linux-arm64-musl": "61bf4c65ec7b9087c2d2b26e7e4b4c47563d10e833cb37c47d261d67289db370"
+    "darwin-arm64": "82c0947e258f28cc8531d6d37fb367f06f2731c9bc06368a54038250c34b8d89",
+    "linux-arm64-musl": "a2230d0f55f27861ab333ed08f6ca78b995e67e7834e4de0f19c07c3f909ae96"
   }
 }
